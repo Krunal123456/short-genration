@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>हो गया इंटरव्यू 😂 · हिंदी कॉमेडी कार्टून शॉर्ट</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep, createRng, TAU } from "/core/runtime/motion.js";
+
+const DURATION = 47.25;
+const LINES = [
+  { speaker: "boss",   expression: "serious", reaction: "",           start: 0.25,   end: 6.829,  speechEnd: 6.689,  subtitle: "बॉस: तुम्हारे रिज़्यूमे में तो कुछ भी नहीं लिखा! नौकरी क्यों दूँ?" },
+  { speaker: "keshav", expression: "smug",    reaction: "",           start: 6.829,  end: 13.694, speechEnd: 13.554, subtitle: "केशव: सर, सादा कागज़ लाया हूँ ताकि आप नया इतिहास लिख सकें!" },
+  { speaker: "boss",   expression: "annoyed", reaction: "क्या?!",     start: 13.694, end: 20.028, speechEnd: 19.888, subtitle: "बॉस: हद है! अच्छा बताओ, तुम्हारी सबसे बड़ी कमज़ोरी क्या है?" },
+  { speaker: "keshav", expression: "happy",   reaction: "",           start: 20.028, end: 25.783, speechEnd: 25.643, subtitle: "केशव: सर, मैं ईमानदार हूँ—मुझे फालतू सवालों पर गुस्सा नहीं आता!" },
+  { speaker: "boss",   expression: "angry",   reaction: "अरे!",       start: 25.783, end: 32.561, speechEnd: 32.421, subtitle: "बॉस: क्या मेरा सवाल फालतू था?! 5 साल बाद खुद को कहाँ देखते हो?" },
+  { speaker: "keshav", expression: "smug",    reaction: "हाहाहा 😂",  start: 32.561, end: 40.139, speechEnd: 39.789, subtitle: "केशव: आपकी इसी कुर्सी पर—और आप मेरे लिए चाय बना रहे होंगे! 😂" },
+  { speaker: "boss",   expression: "shocked", reaction: "बेहोश! 💀", start: 40.139, end: 46.451, speechEnd: 46.051, subtitle: "बॉस: कोई पानी लाओ! 💀 मज़ा आया तो Subscribe करें 🔔" }
+];
+
+const st = new ExplainerStage({
+  id: "desi-comedy-interview-hindi",
+  title: document.title,
+  duration: DURATION,
+  fps: 30,
+  bg: "#FFF4DC",
+  chapters: LINES.map((l, i) => ({ start: l.start, end: l.end, title: `Line ${i + 1}` })),
+  events: []
+});
+st.meta.bgm = "bento_warm";
+st.minimalHud = true;
+
+function splitBalancedLines(text) {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= 5 && text.length <= 30) return [text];
+  let bestIdx = Math.ceil(words.length / 2);
+  let bestDiff = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const l1 = words.slice(0, i).join(" ");
+    const l2 = words.slice(i).join(" ");
+    const diff = Math.abs(l1.length - l2.length);
+    if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
+  }
+  return [words.slice(0, bestIdx).join(" "), words.slice(bestIdx).join(" ")];
+}
+
+function drawOfficeSet(ctx, W, H, p, t) {
+  // Warm cream office wall
+  const wall = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+  wall.addColorStop(0, "#FFE9C2");
+  wall.addColorStop(1, "#F8D59C");
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, 0, W, H);
+
+  // Wooden floor
+  ctx.fillStyle = "#C68B59";
+  ctx.fillRect(0, H * 0.68, W, H * 0.32);
+  ctx.strokeStyle = "rgba(92, 52, 24, 0.25)";
+  ctx.lineWidth = 3;
+  for (let y = H * 0.72; y < H; y += 52) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Sunlit Office Window
+  const winW = p ? W * 0.44 : W * 0.28;
+  const winH = p ? H * 0.22 : H * 0.32;
+  const winX = W * 0.5 - winW * 0.5;
+  const winY = p ? H * 0.22 : H * 0.16;
+  ctx.fillStyle = "#A9DEF9";
+  ctx.strokeStyle = "#5C3D2E";
+  ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.roundRect(winX, winY, winW, winH, 14); ctx.fill(); ctx.stroke();
+
+  // Window crossbars & city skyline silhouette
+  ctx.fillStyle = "#72B5E8";
+  ctx.fillRect(winX + 18, winY + winH * 0.55, winW * 0.24, winH * 0.42);
+  ctx.fillRect(winX + winW * 0.45, winY + winH * 0.42, winW * 0.28, winH * 0.55);
+  ctx.strokeStyle = "#5C3D2E";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(winX + winW * 0.5, winY); ctx.lineTo(winX + winW * 0.5, winY + winH);
+  ctx.moveTo(winX, winY + winH * 0.5); ctx.lineTo(winX + winW, winY + winH * 0.5);
+  ctx.stroke();
+
+  // Wall Clock
+  const clkX = p ? W * 0.84 : W * 0.82;
+  const clkY = p ? H * 0.26 : H * 0.22;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = "#2B2D42";
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(clkX, clkY, 44, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(clkX, clkY); ctx.lineTo(clkX, clkY - 26); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(clkX, clkY); ctx.lineTo(clkX + Math.cos(t * 2) * 20, clkY + Math.sin(t * 2) * 20); ctx.stroke();
+
+  // Potted Plant on left
+  const plX = p ? W * 0.14 : W * 0.16;
+  const plY = H * 0.68;
+  ctx.fillStyle = "#2D6A4F";
+  ctx.beginPath(); ctx.ellipse(plX - 18, plY - 95, 22, 52, -0.35, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#40916C";
+  ctx.beginPath(); ctx.ellipse(plX + 18, plY - 95, 22, 52, 0.35, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#52B788";
+  ctx.beginPath(); ctx.ellipse(plX, plY - 110, 20, 58, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#D97706";
+  ctx.strokeStyle = "#2B2D42";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(plX - 34, plY - 62); ctx.lineTo(plX + 34, plY - 62);
+  ctx.lineTo(plX + 24, plY); ctx.lineTo(plX - 24, plY);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+
+function drawDesk(ctx, W, H, p) {
+  const deskW = p ? W * 0.86 : W * 0.56;
+  const deskX = W * 0.5 - deskW * 0.5;
+  const deskY = H * 0.61;
+  ctx.fillStyle = "#8B5A2B";
+  ctx.strokeStyle = "#2B2D42";
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(deskX, deskY, deskW, 40, 12); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = "#6F4518";
+  ctx.beginPath(); ctx.roundRect(deskX + 26, deskY + 40, deskW - 52, 165, 8); ctx.fill(); ctx.stroke();
+
+  // Blank White Resume Paper on desk
+  ctx.save();
+  ctx.translate(W * 0.5 - 30, deskY - 6);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = "#2B2D42";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-45, -10, 90, 14, 3); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // Red Coffee Mug
+  ctx.fillStyle = "#E63946";
+  ctx.strokeStyle = "#2B2D42";
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(deskX + 75, deskY - 42, 36, 42, 6); ctx.fill(); ctx.stroke();
+
+  // Silver Laptop on Boss side
+  ctx.fillStyle = "#CBD5E1";
+  ctx.beginPath(); ctx.roundRect(deskX + 145, deskY - 58, 92, 58, 6); ctx.fill(); ctx.stroke();
+}
+
+function drawCharacter(ctx, opts) {
+  const { x, y, scale, facing, role, speaking, expression, t, faint = 0 } = opts;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(faint * -0.45);
+  ctx.scale(scale * facing, scale);
+
+  const bob = speaking ? Math.abs(Math.sin(t * 14)) * 7 : Math.sin(t * 2.5) * 2.5;
+  ctx.translate(0, -bob);
+
+  // Torso / Outfit
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 6;
+  if (role === "boss") {
+    // Dark Navy Suit + Red Tie
+    ctx.fillStyle = "#1D3557";
+    ctx.beginPath(); ctx.roundRect(-72, 20, 144, 175, 36); ctx.fill(); ctx.stroke();
+    // White shirt V + Red tie
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.moveTo(-26, 20); ctx.lineTo(26, 20); ctx.lineTo(0, 95); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#E63946";
+    ctx.beginPath(); ctx.moveTo(-10, 26); ctx.lineTo(10, 26); ctx.lineTo(14, 110); ctx.lineTo(0, 130); ctx.lineTo(-14, 110); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    // Keshav Bright Yellow Hoodie + Teal Collar
+    ctx.fillStyle = "#FFB703";
+    ctx.beginPath(); ctx.roundRect(-68, 22, 136, 170, 36); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#0D9488";
+    ctx.beginPath(); ctx.ellipse(0, 28, 34, 16, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  }
+
+  // Animated Gesturing Arm
+  const armWave = speaking ? Math.sin(t * 12) * 0.35 : Math.sin(t * 2) * 0.05;
+  ctx.save();
+  ctx.translate(58, 55);
+  ctx.rotate(-0.45 + armWave);
+  ctx.fillStyle = role === "boss" ? "#1D3557" : "#FFB703";
+  ctx.beginPath(); ctx.roundRect(-14, -12, 74, 28, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#F4C29F";
+  ctx.beginPath(); ctx.arc(64, 2, 16, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // Neck & Big Cartoon Head (Tweencraft proportions!)
+  ctx.fillStyle = "#E8B08C";
+  ctx.fillRect(-18, -5, 36, 34);
+  ctx.fillStyle = "#F4C29F";
+  ctx.beginPath(); ctx.arc(0, -68, 76, 0, TAU); ctx.fill(); ctx.stroke();
+
+  // Hair
+  ctx.fillStyle = role === "boss" ? "#334155" : "#111827";
+  if (role === "boss") {
+    ctx.beginPath(); ctx.arc(0, -82, 74, Math.PI * 0.95, Math.PI * 2.05); ctx.fill(); ctx.stroke();
+  } else {
+    // Spiky fun hair for Keshav
+    ctx.beginPath();
+    ctx.arc(0, -86, 72, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.lineTo(54, -138); ctx.lineTo(24, -156); ctx.lineTo(0, -140);
+    ctx.lineTo(-28, -158); ctx.lineTo(-55, -135);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  // Blinking Eyes
+  const blink = (t % 3.6) > 3.46 ? 0.15 : 1.0;
+  const eyeScaleY = expression === "shocked" ? 1.35 : blink;
+  [-24, 28].forEach((ex) => {
+    ctx.save();
+    ctx.translate(ex, -72);
+    ctx.scale(1, eyeScaleY);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.ellipse(0, 0, 17, 20, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#0F172A";
+    const pupilR = expression === "shocked" ? 5 : 8;
+    ctx.beginPath(); ctx.arc(4, 0, pupilR, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(7, -4, 3, 0, TAU); ctx.fill();
+    ctx.restore();
+  });
+
+  // Eyebrows based on expression
+  ctx.strokeStyle = "#111827";
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  if (expression === "angry" || expression === "annoyed") {
+    ctx.beginPath(); ctx.moveTo(-40, -104); ctx.lineTo(-10, -92); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -92); ctx.lineTo(44, -104); ctx.stroke();
+  } else if (expression === "shocked") {
+    ctx.beginPath(); ctx.moveTo(-40, -110); ctx.lineTo(-10, -116); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -116); ctx.lineTo(44, -110); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(-40, -98); ctx.lineTo(-10, -102); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -102); ctx.lineTo(44, -98); ctx.stroke();
+  }
+
+  // Boss Mustache
+  if (role === "boss") {
+    ctx.fillStyle = "#334155";
+    ctx.beginPath(); ctx.ellipse(-10, -34, 18, 8, -0.15, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(14, -34, 18, 8, 0.15, 0, TAU); ctx.fill();
+  }
+
+  // Live Lip-Synced Mouth
+  const mouthOpen = speaking ? 8 + Math.abs(Math.sin(t * 22)) * 16 : 0;
+  ctx.fillStyle = "#7F1D1D";
+  ctx.strokeStyle = "#111827";
+  ctx.lineWidth = 4;
+  if (speaking) {
+    ctx.beginPath();
+    ctx.ellipse(4, -22, 18, mouthOpen, 0, 0, TAU);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FB7185";
+    ctx.beginPath(); ctx.ellipse(4, -16 + mouthOpen * 0.3, 10, Math.max(3, mouthOpen * 0.4), 0, 0, TAU); ctx.fill();
+  } else if (expression === "smug" || expression === "happy") {
+    ctx.beginPath(); ctx.arc(4, -32, 22, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  } else if (expression === "shocked") {
+    ctx.beginPath(); ctx.ellipse(4, -22, 14, 18, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(-14, -22); ctx.lineTo(22, -22); ctx.stroke();
+  }
+
+  // Sweat drop if angry/shocked
+  if (expression === "angry" || expression === "shocked") {
+    ctx.fillStyle = "#38BDF8";
+    ctx.beginPath();
+    ctx.moveTo(-58, -110);
+    ctx.quadraticCurveTo(-72, -88, -58, -82);
+    ctx.quadraticCurveTo(-44, -88, -58, -110);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+st.start((t) => {
+  const { W, H, safe, isPortrait: p, ctx } = st;
+  const active = LINES.find((l) => t >= l.start && t < l.end) || LINES[LINES.length - 1];
+  const isSpeaking = t >= active.start && t <= active.speechEnd;
+  const localT = Math.max(0, t - active.start);
+
+  // Full-bleed background fill before camera pan so edges never show black
+  ctx.fillStyle = "#FFE9C2";
+  ctx.fillRect(0, 0, W, H * 0.7);
+  ctx.fillStyle = "#C68B59";
+  ctx.fillRect(0, H * 0.7, W, H * 0.3);
+
+  // Subtle camera pan toward active speaker (full-frame with 1.09x zoom margin)
+  const panShift = active.speaker === "boss" ? 0.025 : -0.025;
+  const zoom = 1.09 + 0.02 * Math.sin(t * 0.8);
+  ctx.save();
+  ctx.translate(W * (0.5 + panShift), H * 0.52);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W * 0.5, -H * 0.52);
+
+  drawOfficeSet(ctx, W, H, p, t);
+
+  const charScale = p ? 1.18 : 1.05;
+  const bossX = p ? W * 0.27 : W * 0.34;
+  const keshavX = p ? W * 0.73 : W * 0.66;
+  const charY = H * 0.55;
+
+  const bossExpr = active.speaker === "boss" ? active.expression : (active.index === 6 ? "shocked" : "serious");
+  const keshavExpr = active.speaker === "keshav" ? active.expression : "smug";
+  const faint = active.index === 7 ? smoothstep(0.2, 1.2, localT) : 0;
+
+  drawCharacter(ctx, {
+    x: bossX, y: charY, scale: charScale, facing: 1, role: "boss",
+    speaking: isSpeaking && active.speaker === "boss",
+    expression: bossExpr, t, faint
+  });
+
+  drawCharacter(ctx, {
+    x: keshavX, y: charY, scale: charScale, facing: -1, role: "keshav",
+    speaking: isSpeaking && active.speaker === "keshav",
+    expression: keshavExpr, t, faint: 0
+  });
+
+  drawDesk(ctx, W, H, p);
+
+  // Comic Reaction Pop Badge (drawn cleanly with crisp red pill + border)
+  if (active.reaction) {
+    const pop = smoothstep(0, 0.22, localT);
+    const rx = active.speaker === "boss" ? bossX + 30 : keshavX - 30;
+    const ry = charY - (p ? 245 : 220) - pop * 18;
+    const bw = 200, bh = 58;
+    ctx.save();
+    ctx.globalAlpha = pop;
+    ctx.fillStyle = "#E63946";
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(rx - bw / 2, ry - bh / 2, bw, bh, 18); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    st.drawText(active.reaction, rx, ry - 18, {
+      size: p ? 32 : 28, weight: 900, align: "center", baseline: "top",
+      family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+      color: "#FFFFFF", maxWidth: bw - 20, alpha: pop, role: "reaction"
+    });
+  }
+
+  ctx.restore();
+
+  // Top Hook Banner (centered yellow comic pill with crisp black border)
+  const hookW = p ? 520 : 460;
+  const hookH = 74;
+  const hookX = W * 0.5 - hookW * 0.5;
+  const hookY = safe.top + 18;
+  ctx.save();
+  ctx.fillStyle = "#FCEE0A";
+  ctx.strokeStyle = "#111827";
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(hookX, hookY, hookW, hookH, 20); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  st.drawText("हो गया इंटरव्यू 😂", W * 0.5, hookY + 14, {
+    size: p ? 42 : 36, weight: 900, align: "center", baseline: "top",
+    family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+    color: "#111827", maxWidth: hookW - 30, alpha: 1, role: "headline"
+  });
+
+  // Bottom Comic Dialogue Subtitle Pill
+  const lines = splitBalancedLines(active.subtitle);
+  const pillW = Math.min(safe.w * 0.92, 960);
+  const pillH = lines.length === 1 ? 86 : 136;
+  const pillX = W * 0.5 - pillW * 0.5;
+  const pillY = safe.bottom - pillH - 16;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(17, 24, 39, 0.92)";
+  ctx.strokeStyle = active.speaker === "boss" ? "#FCEE0A" : "#38BDF8";
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 22); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  lines.forEach((ln, li) => {
+    st.drawText(ln, W * 0.5, pillY + 20 + li * 50, {
+      size: p ? 34 : 30, weight: 800, align: "center", baseline: "top",
+      family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+      color: li === 0 && active.speaker === "keshav" ? "#7DD3FC" : "#FFFFFF",
+      maxWidth: pillW - 44, alpha: 1, role: "caption"
+    });
+  });
+});
+</script>
+</body>
+</html>

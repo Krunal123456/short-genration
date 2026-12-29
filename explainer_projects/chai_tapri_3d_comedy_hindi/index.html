@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>उधार की चाय 😂 · 3D हिंदी कॉमेडी शॉर्ट</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep, createRng, TAU } from "/core/runtime/motion.js";
+import { createPhysicalWorld } from "/core/runtime/physical-world.js";
+
+const DURATION = 49.34;
+const LINES = [
+  { speaker: "chacha", expression: "angry",   reaction: "पैसा लाओ! 😠", start: 0.25,   end: 8.512,  speechEnd: 8.372,  subtitle: "चाचा: पिछले महीने के ₹500 उधार बाकी हैं, पहले पैसे निकाल!" },
+  { speaker: "keshav", expression: "smug",    reaction: "",             start: 8.512,  end: 14.348, speechEnd: 14.208, subtitle: "केशव: अरे चाचा, पैसे तो जेब में हैं, पर आज शर्त लगी है!" },
+  { speaker: "raju",   expression: "happy",   reaction: "",             start: 14.348, end: 21.049, speechEnd: 20.909, subtitle: "राजू: जो पहले 3 चाय पी लेगा, वह दूसरे का सारा बिल भरेगा!" },
+  { speaker: "chacha", expression: "happy",   reaction: "वाह! ☕",      start: 21.049, end: 27.248, speechEnd: 27.108, subtitle: "चाचा: अरे वाह! इसमें मेरा ही फायदा है, ये लो गरम चाय!" },
+  { speaker: "keshav", expression: "smug",    reaction: "गटक! 😂",     start: 27.248, end: 34.896, speechEnd: 34.756, subtitle: "केशव: पी लिया! अब मेरा बिल और पुराना उधार भी राजू देगा!" },
+  { speaker: "raju",   expression: "shocked", reaction: "धोखा! 😱",    start: 34.896, end: 41.433, speechEnd: 41.293, subtitle: "राजू: अरे केशव! मैं तो हार गया, मेरे पास तो सिर्फ़ ₹100 हैं!" },
+  { speaker: "chacha", expression: "shocked", reaction: "लूटा गया! 💀", start: 41.433, end: 48.54,  speechEnd: 48.14,  subtitle: "चाचा: फिर से चूना लगा दिया! 💀 मज़ा आया तो Subscribe करें 🔔" }
+];
+
+const st = new ExplainerStage({
+  id: "chai-tapri-3d-comedy-hindi",
+  title: document.title,
+  duration: DURATION,
+  fps: 30,
+  bg: "#1e293b",
+  chapters: LINES.map((l, i) => ({ start: l.start, end: l.end, title: `Line ${i + 1}` })),
+  events: []
+});
+st.meta.bgm = "bento_warm";
+st.minimalHud = true;
+
+function splitBalancedLines(text) {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= 5 && text.length <= 30) return [text];
+  let bestIdx = Math.ceil(words.length / 2);
+  let bestDiff = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const l1 = words.slice(0, i).join(" ");
+    const l2 = words.slice(i).join(" ");
+    const diff = Math.abs(l1.length - l2.length);
+    if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
+  }
+  return [words.slice(0, bestIdx).join(" "), words.slice(bestIdx).join(" ")];
+}
+
+// 3D World: Golden-Hour Roadside Chai Tapri
+const world = createPhysicalWorld("noir-maquette", { floor: false, fogDensity: 0.014, shadowSpan: 14 });
+const { scene, camera, sun, hemi, rim, renderer, canvas } = world;
+scene.background = new THREE.Color(0x28354a);
+scene.fog.color.set(0x28354a);
+sun.color.set(0xffd28a);
+sun.intensity = 3.4;
+sun.position.set(6, 11, 8);
+hemi.color.set(0x93c5fd);
+hemi.groundColor.set(0x452b19);
+hemi.intensity = 0.95;
+rim.color.set(0xff9e44);
+rim.intensity = 1.4;
+rim.position.set(-7, 5, -6);
+
+// Street & Pavement
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(50, 50),
+  new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.9 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Chai Tapri Wooden Counter + Striped Canopy
+const woodMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.72 });
+const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a1b, roughness: 0.78 });
+const counter = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.15, 1.1), woodMat);
+counter.position.set(-1.3, 0.575, -0.6);
+counter.castShadow = counter.receiveShadow = true;
+scene.add(counter);
+
+const counterTop = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.1, 1.25), darkWoodMat);
+counterTop.position.set(-1.3, 1.18, -0.6);
+counterTop.castShadow = counterTop.receiveShadow = true;
+scene.add(counterTop);
+
+// Support Poles & Striped Awning
+[-3.3, 0.7].forEach((px) => {
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.9, 12), darkWoodMat);
+  pole.position.set(px, 1.45, -1.05);
+  pole.castShadow = true;
+  scene.add(pole);
+});
+for (let s = 0; s < 8; s++) {
+  const stripe = new THREE.Mesh(
+    new THREE.BoxGeometry(0.58, 0.12, 1.9),
+    new THREE.MeshStandardMaterial({ color: s % 2 === 0 ? 0xe63946 : 0xfcee0a, roughness: 0.55 })
+  );
+  stripe.position.set(-3.33 + s * 0.58, 2.95, -0.45);
+  stripe.rotation.x = 0.22;
+  stripe.castShadow = true;
+  scene.add(stripe);
+}
+
+// Warm Glowing Bulb under Tapri Roof
+const bulb = new THREE.Mesh(
+  new THREE.SphereGeometry(0.14, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
+);
+bulb.position.set(-1.3, 2.65, -0.3);
+scene.add(bulb);
+const tapriLight = new THREE.PointLight(0xffb703, 3.2, 8);
+tapriLight.position.set(-1.3, 2.5, -0.2);
+scene.add(tapriLight);
+
+// Aluminum Kettle + 3 Cutting Chai Glass Cups
+const metalMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.25, metalness: 0.75 });
+const kettle = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.34, 20), metalMat);
+kettle.position.set(-2.2, 1.4, -0.5);
+kettle.castShadow = true;
+scene.add(kettle);
+
+const chaiCups = [];
+const glassMat = new THREE.MeshStandardMaterial({ color: 0xffe8c2, roughness: 0.2, transparent: true, opacity: 0.85 });
+const chaiLiquidMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.3 });
+for (let c = 0; c < 3; c++) {
+  const g = new THREE.Group();
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.18, 16), glassMat);
+  const tea = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.056, 0.13, 16), chaiLiquidMat);
+  tea.position.y = -0.015;
+  g.add(cup, tea);
+  g.position.set(-0.6 + c * 0.26, 1.32, -0.32);
+  g.castShadow = true;
+  scene.add(g);
+  chaiCups.push(g);
+}
+
+// Rising 3D Steam Puffs
+const steamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38 });
+const steams = Array.from({ length: 12 }, (_, i) => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.06 + (i % 3) * 0.02, 10, 10), steamMat);
+  m.userData = { ox: i < 6 ? -2.2 : -0.35 + ((i % 3) - 1) * 0.26, oz: i < 6 ? -0.5 : -0.32, ph: i * 0.52 };
+  scene.add(m);
+  return m;
+});
+
+// Wooden Bench for Keshav & Raju
+const bench = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.7), woodMat);
+bench.position.set(1.75, 0.55, 0.35);
+bench.castShadow = bench.receiveShadow = true;
+scene.add(bench);
+
+// 3D Cartoon Character Factory
+function create3DCharacter({ shirtColor, skinColor = 0xf4c29f, hasMustache = false, hasCap = false, hairColor = 0x1e293b }) {
+  const root = new THREE.Group();
+
+  const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.55 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.65 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+
+  // Body / Torso
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.45, 8, 16), shirtMat);
+  torso.position.y = 0.55;
+  torso.castShadow = true;
+  root.add(torso);
+
+  // Arms (pivoted at shoulders)
+  const armGeo = new THREE.CapsuleGeometry(0.09, 0.35, 6, 12);
+  const leftArm = new THREE.Group();
+  leftArm.position.set(-0.36, 0.78, 0);
+  const laMesh = new THREE.Mesh(armGeo, shirtMat);
+  laMesh.position.y = -0.2;
+  laMesh.castShadow = true;
+  leftArm.add(laMesh);
+  root.add(leftArm);
+
+  const rightArm = new THREE.Group();
+  rightArm.position.set(0.36, 0.78, 0);
+  const raMesh = new THREE.Mesh(armGeo, shirtMat);
+  raMesh.position.y = -0.2;
+  raMesh.castShadow = true;
+  rightArm.add(raMesh);
+  root.add(rightArm);
+
+  // Head Group (for nodding/tilting)
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 1.25, 0);
+  root.add(headGroup);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 20), skinMat);
+  head.castShadow = true;
+  headGroup.add(head);
+
+  // Hair or Cap
+  const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.7 });
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.355, 20, 14, 0, TAU, 0, Math.PI * 0.48), hairMat);
+  hair.rotation.x = -0.15;
+  headGroup.add(hair);
+
+  if (hasCap) {
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xe63946, roughness: 0.5 });
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.365, 20, 12, 0, TAU, 0, Math.PI * 0.44), capMat);
+    cap.rotation.x = -0.2;
+    headGroup.add(cap);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 0.25), capMat);
+    visor.position.set(0, 0.14, 0.32);
+    headGroup.add(visor);
+  }
+
+  // Expressive Eyes
+  const eyes = [];
+  [-0.12, 0.12].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), whiteMat);
+    eye.position.set(ex, 0.05, 0.29);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), darkMat);
+    pupil.position.set(0, 0, 0.045);
+    eye.add(pupil);
+    headGroup.add(eye);
+    eyes.push(eye);
+  });
+
+  // Expressive Eyebrows
+  const brows = [];
+  [-0.12, 0.12].forEach((bx) => {
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.04), darkMat);
+    brow.position.set(bx, 0.14, 0.32);
+    headGroup.add(brow);
+    brows.push(brow);
+  });
+
+  // Mustache for Chacha
+  if (hasMustache) {
+    const stache = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.05), hairMat);
+    stache.position.set(0, -0.05, 0.33);
+    headGroup.add(stache);
+  }
+
+  // Lip-synced 3D Mouth
+  const mouthMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.4 });
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), mouthMat);
+  mouth.position.set(0, -0.12, 0.31);
+  mouth.scale.set(1.2, 0.25, 0.5);
+  headGroup.add(mouth);
+
+  return { root, headGroup, leftArm, rightArm, eyes, brows, mouth };
+}
+
+const chacha = create3DCharacter({ shirtColor: 0x2563eb, hasMustache: true, hairColor: 0x64748b });
+chacha.root.position.set(-1.3, 0.58, -1.25);
+chacha.root.rotation.y = 0.25;
+scene.add(chacha.root);
+
+const keshav = create3DCharacter({ shirtColor: 0xffb703, hairColor: 0x111827 });
+keshav.root.position.set(1.05, 0.55, 0.35);
+keshav.root.rotation.y = -0.52;
+scene.add(keshav.root);
+
+const raju = create3DCharacter({ shirtColor: 0x10b981, hasCap: true, hairColor: 0x111827 });
+raju.root.position.set(2.15, 0.55, 0.42);
+raju.root.rotation.y = -0.72;
+scene.add(raju.root);
+
+function poseChar(char, { speaking, expression, t }) {
+  const blink = (t % 3.4) > 3.26 ? 0.12 : 1.0;
+  const eyeScale = expression === "shocked" ? 1.3 : blink;
+  char.eyes.forEach((e) => e.scale.set(1, eyeScale, 1));
+
+  // Eyebrows
+  if (expression === "angry") {
+    char.brows[0].rotation.z = -0.35;
+    char.brows[1].rotation.z = 0.35;
+  } else if (expression === "shocked") {
+    char.brows[0].position.y = 0.17;
+    char.brows[1].position.y = 0.17;
+    char.brows[0].rotation.z = 0.15;
+    char.brows[1].rotation.z = -0.15;
+  } else {
+    char.brows[0].position.y = 0.14;
+    char.brows[1].position.y = 0.14;
+    char.brows[0].rotation.z = 0;
+    char.brows[1].rotation.z = 0;
+  }
+
+  // Lip-sync mouth
+  if (speaking) {
+    const open = 0.35 + Math.abs(Math.sin(t * 21)) * 0.95;
+    char.mouth.scale.set(1.25, open, 0.6);
+  } else if (expression === "shocked") {
+    char.mouth.scale.set(1.0, 1.15, 0.6);
+  } else {
+    char.mouth.scale.set(1.1, 0.22, 0.5);
+  }
+
+  // Gestures & head bob
+  const wave = speaking ? Math.sin(t * 11) * 0.55 : Math.sin(t * 2.2) * 0.06;
+  char.rightArm.rotation.x = speaking ? -0.9 + wave : -0.15;
+  char.leftArm.rotation.x = speaking ? -0.4 - wave * 0.5 : -0.1;
+  char.headGroup.rotation.z = speaking ? Math.sin(t * 6) * 0.08 : 0;
+  char.headGroup.rotation.x = speaking ? Math.sin(t * 9) * 0.06 : 0;
+}
+
+const camTarget = new THREE.Vector3();
+const desiredPos = new THREE.Vector3();
+const desiredTgt = new THREE.Vector3();
+
+st.start((t) => {
+  const { W, H, safe, isPortrait: p, ctx } = st;
+  const active = LINES.find((l) => t >= l.start && t < l.end) || LINES[LINES.length - 1];
+  const activeIdx = LINES.indexOf(active) + 1;
+  const isSpeaking = t >= active.start && t <= active.speechEnd;
+  const localT = Math.max(0, t - active.start);
+
+  // Show cups on counter from Line 4 onward
+  chaiCups.forEach((cup, i) => {
+    cup.visible = t >= 21.5;
+    if (t >= 27.5 && i < 2) {
+      // Keshav drank his tea fast!
+      cup.position.y = 1.32;
+      cup.children[1].visible = false;
+    } else {
+      cup.children[1].visible = true;
+    }
+  });
+
+  // Steam animation
+  steams.forEach((s) => {
+    const prog = ((t * 0.65 + s.userData.ph) % 1);
+    s.position.set(
+      s.userData.ox + Math.sin(t * 3 + s.userData.ph) * 0.06,
+      1.45 + prog * 0.75,
+      s.userData.oz
+    );
+    s.scale.setScalar(0.6 + prog * 0.9);
+  });
+
+  // Character poses
+  poseChar(chacha, {
+    speaking: isSpeaking && active.speaker === "chacha",
+    expression: active.speaker === "chacha" ? active.expression : (activeIdx >= 6 ? "shocked" : "serious"),
+    t
+  });
+  poseChar(keshav, {
+    speaking: isSpeaking && active.speaker === "keshav",
+    expression: active.speaker === "keshav" ? active.expression : "smug",
+    t
+  });
+  poseChar(raju, {
+    speaking: isSpeaking && active.speaker === "raju",
+    expression: active.speaker === "raju" ? active.expression : (activeIdx >= 6 ? "shocked" : "happy"),
+    t
+  });
+
+  // Dynamic Camera Cuts per Speaker!
+  if (activeIdx === 1 || activeIdx === 4) {
+    desiredPos.set(-0.5, 2.3, p ? 5.2 : 3.9);
+    desiredTgt.set(-0.7, 1.55, -0.7);
+  } else if (activeIdx !== 7 && active.speaker === "keshav") {
+    desiredPos.set(0.4, 2.25, p ? 4.4 : 3.5);
+    desiredTgt.set(1.05, 1.55, 0.25);
+  } else if (activeIdx !== 7 && active.speaker === "raju") {
+    desiredPos.set(1.4, 2.25, p ? 4.4 : 3.6);
+    desiredTgt.set(2.05, 1.55, 0.35);
+  } else {
+    // Wide climax shot showing all 3 characters cleanly!
+    const shake = activeIdx === 7 && localT < 0.8 ? Math.sin(t * 42) * 0.08 : 0;
+    desiredPos.set(0.4 + shake, 2.75 + shake, p ? 8.4 : 5.6);
+    desiredTgt.set(0.42, 1.45, -0.2);
+  }
+
+  camera.position.copy(desiredPos);
+  camTarget.copy(desiredTgt);
+  camera.aspect = W / H;
+  camera.fov = p ? 48 : 38;
+  camera.lookAt(camTarget);
+  camera.updateProjectionMatrix();
+
+  if (canvas.width !== W || canvas.height !== H) renderer.setSize(W, H, false);
+  renderer.render(scene, camera);
+  ctx.drawImage(canvas, 0, 0);
+
+  // Top & bottom subtle readability scrims
+  const topG = ctx.createLinearGradient(0, 0, 0, safe.top + 180);
+  topG.addColorStop(0, "rgba(15, 23, 42, 0.72)");
+  topG.addColorStop(1, "rgba(15, 23, 42, 0)");
+  ctx.fillStyle = topG;
+  ctx.fillRect(0, 0, W, safe.top + 180);
+
+  const botG = ctx.createLinearGradient(0, safe.bottom - 180, 0, H);
+  botG.addColorStop(0, "rgba(15, 23, 42, 0)");
+  botG.addColorStop(1, "rgba(15, 23, 42, 0.88)");
+  ctx.fillStyle = botG;
+  ctx.fillRect(0, safe.bottom - 180, W, H - (safe.bottom - 180));
+
+  // Top Hook Banner
+  const hookW = p ? 520 : 460;
+  const hookH = 74;
+  const hookX = W * 0.5 - hookW * 0.5;
+  const hookY = safe.top + 18;
+  ctx.save();
+  ctx.fillStyle = "#FCEE0A";
+  ctx.strokeStyle = "#111827";
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(hookX, hookY, hookW, hookH, 20); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  st.drawText("उधार की चाय 😂", W * 0.5, hookY + 14, {
+    size: p ? 42 : 36, weight: 900, align: "center", baseline: "top",
+    family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+    color: "#111827", maxWidth: hookW - 30, alpha: 1, role: "headline"
+  });
+
+  // Comic Reaction Pop Badge
+  if (active.reaction) {
+    const pop = smoothstep(0, 0.22, localT);
+    const rx = W * 0.5;
+    const ry = hookY + hookH + 62 - pop * 10;
+    const bw = 270, bh = 56;
+    ctx.save();
+    ctx.globalAlpha = pop;
+    ctx.fillStyle = "#E63946";
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(rx - bw / 2, ry - bh / 2, bw, bh, 18); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    st.drawText(active.reaction, rx, ry - 17, {
+      size: p ? 30 : 26, weight: 900, align: "center", baseline: "top",
+      family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+      color: "#FFFFFF", maxWidth: bw - 20, alpha: pop, role: "reaction"
+    });
+  }
+
+  // Bottom Dialogue Subtitle Pill
+  const lines = splitBalancedLines(active.subtitle);
+  const pillW = Math.min(safe.w * 0.92, 960);
+  const pillH = lines.length === 1 ? 86 : 136;
+  const pillX = W * 0.5 - pillW * 0.5;
+  const pillY = safe.bottom - pillH - 16;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(17, 24, 39, 0.92)";
+  ctx.strokeStyle = active.speaker === "chacha" ? "#FCEE0A" : active.speaker === "keshav" ? "#38BDF8" : "#34D399";
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 22); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  lines.forEach((ln, li) => {
+    st.drawText(ln, W * 0.5, pillY + 20 + li * 50, {
+      size: p ? 34 : 30, weight: 800, align: "center", baseline: "top",
+      family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+      color: "#FFFFFF", maxWidth: pillW - 44, alpha: 1, role: "caption"
+    });
+  });
+});
+</script>
+</body>
+</html>

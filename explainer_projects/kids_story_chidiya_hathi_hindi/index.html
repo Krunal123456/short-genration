@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>चुनमुन चिड़िया और घमंडी हाथी · बच्चों की हिंदी कहानी</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep, createRng, TAU } from "/core/runtime/motion.js";
+import { resolveScene } from "/core/runtime/cinema.js";
+
+const DURATION = 55;
+const SCENES = [
+  { start: 0.0,  end: 10.5, act: 0, title: "घमंडी गज्जू हाथी",     head: "चिड़िया और हाथी",       sub: "नन्ही चुनमुन ने घमंडी हाथी को कैसे हराया?" },
+  { start: 10.5, end: 21.5, act: 1, title: "तीन छोटे दोस्त",       head: "सच्चे दोस्त आ गए!",     sub: "भौंरा, कठफोड़वा और मेंढक बने चुनमुन की टीम" },
+  { start: 21.5, end: 32.5, act: 2, title: "चतुर योजना",           head: "चतुर योजना!",          sub: "भौंरे की भिनभिनाहट से गज्जू चकरा गया!" },
+  { start: 32.5, end: 44.0, act: 3, title: "कीचड़ में धड़ाम!",     head: "धड़ाम! मज़ेदार सबक",    sub: "कीचड़ में गिरते ही गज्जू का घमंड टूट गया!" },
+  { start: 44.0, end: 55.0, act: 4, title: "सीख और दोस्ती",       head: "सच्ची दोस्ती की जीत!",  sub: "ताकत शरीर से नहीं, दोस्ती व बुद्धि से होती है 🔔" }
+];
+
+const st = new ExplainerStage({
+  id: "kids-story-chidiya-hathi-hindi",
+  title: document.title,
+  duration: DURATION,
+  fps: 30,
+  bg: "#FFF3D6",
+  chapters: SCENES.map(({ start, title }) => ({ start, title })),
+  events: [
+    { t: 0.2, sfx: "chime", gain: 0.35 },
+    { t: 6.5, sfx: "stamp", gain: 0.55 },
+    { t: 10.5, sfx: "pop", gain: 0.4 },
+    { t: 21.5, sfx: "whoosh", gain: 0.35 },
+    { t: 36.2, sfx: "sub_drop", gain: 0.7 },
+    { t: 36.3, sfx: "impact", gain: 0.6 },
+    { t: 44.0, sfx: "chime", gain: 0.55 }
+  ]
+});
+st.meta.bgm = "bento_warm";
+st.minimalHud = true;
+
+const rng = createRng(9988);
+const CLOUDS = Array.from({ length: 5 }, (_, i) => ({
+  x: 0.1 + i * 0.22,
+  y: 0.14 + (i % 2) * 0.07,
+  s: 0.75 + (i % 3) * 0.25,
+  spd: 0.012 + (i % 2) * 0.008
+}));
+
+const PARTICLES = Array.from({ length: 24 }, () => ({
+  x: rng(), y: rng(), r: 4 + rng() * 6, spd: 0.03 + rng() * 0.05, ph: rng() * TAU
+}));
+
+function paperShadow(ctx, blur = 18, dy = 10, alpha = 0.18) {
+  ctx.shadowColor = `rgba(40, 28, 12, ${alpha})`;
+  ctx.shadowBlur = blur;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = dy;
+}
+function clearShadow(ctx) {
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+}
+
+function drawStorySky(ctx, W, H, t, act) {
+  const sky = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+  if (act === 4) {
+    sky.addColorStop(0, "#FFE0B2");
+    sky.addColorStop(0.5, "#FFF3D6");
+    sky.addColorStop(1, "#D8F3DC");
+  } else {
+    sky.addColorStop(0, "#8ECAE6");
+    sky.addColorStop(0.6, "#BDE0FE");
+    sky.addColorStop(1, "#FFF8E7");
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Warm Storybook Sun
+  const sunX = W * 0.82;
+  const sunY = H * 0.18;
+  const sunGlow = ctx.createRadialGradient(sunX, sunY, 20, sunX, sunY, W * 0.26);
+  sunGlow.addColorStop(0, "rgba(255, 224, 102, 0.95)");
+  sunGlow.addColorStop(0.4, "rgba(255, 209, 102, 0.35)");
+  sunGlow.addColorStop(1, "rgba(255, 209, 102, 0)");
+  ctx.fillStyle = sunGlow;
+  ctx.beginPath(); ctx.arc(sunX, sunY, W * 0.26, 0, TAU); ctx.fill();
+
+  ctx.fillStyle = "#FFD166";
+  ctx.beginPath(); ctx.arc(sunX, sunY, Math.min(W, H) * 0.065, 0, TAU); ctx.fill();
+
+  // Rainbow in Act 4
+  if (act === 4) {
+    const colors = ["#FF595E", "#FFCA3A", "#8AC926", "#1982C4", "#6A4C93"];
+    colors.forEach((col, i) => {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.32;
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.arc(W * 0.5, H * 0.62, W * (0.44 - i * 0.02), Math.PI, TAU);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  // Fluffy Paper-Cut Clouds
+  CLOUDS.forEach((c) => {
+    const cx = ((c.x + t * c.spd) % 1.3 - 0.15) * W;
+    const cy = c.y * H;
+    const r = 42 * c.s;
+    ctx.save();
+    paperShadow(ctx, 12, 6, 0.08);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, TAU);
+    ctx.arc(cx + r * 0.75, cy + 8, r * 0.75, 0, TAU);
+    ctx.arc(cx - r * 0.75, cy + 10, r * 0.7, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Layered Paper-Cut Rolling Hills
+  const layers = [
+    { y: 0.58, amp: 45, col: "#95D5B2", freq: 2.2 },
+    { y: 0.66, amp: 35, col: "#74C69D", freq: 3.1 },
+    { y: 0.74, col: "#52B788", amp: 24, freq: 1.8 }
+  ];
+  layers.forEach((L, idx) => {
+    ctx.save();
+    paperShadow(ctx, 16, -6, 0.12);
+    ctx.fillStyle = L.col;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 32) {
+      const yy = H * L.y + Math.sin((x / W) * Math.PI * L.freq + idx * 1.4) * L.amp;
+      ctx.lineTo(x, yy);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+function drawTree(ctx, x, y, scale, shake = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(shake);
+  ctx.scale(scale, scale);
+
+  // Trunk
+  paperShadow(ctx, 14, 6, 0.22);
+  ctx.fillStyle = "#8D5524";
+  ctx.beginPath();
+  ctx.roundRect(-34, -260, 68, 270, 18);
+  ctx.fill();
+
+  // Branch for nest
+  ctx.beginPath();
+  ctx.roundRect(20, -200, 130, 26, 12);
+  ctx.fill();
+
+  // Canopy Paper-Cut Circles
+  const puffs = [
+    [0, -320, 110, "#2D6A4F"],
+    [-85, -265, 86, "#40916C"],
+    [85, -260, 88, "#40916C"],
+    [0, -240, 96, "#52B788"]
+  ];
+  puffs.forEach(([px, py, pr, col]) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.fill();
+  });
+
+  // Cozy Nest on Branch
+  ctx.fillStyle = "#B07D48";
+  ctx.beginPath();
+  ctx.ellipse(105, -202, 42, 18, 0, 0, Math.PI);
+  ctx.fill();
+  // Two tiny white eggs
+  clearShadow(ctx);
+  ctx.fillStyle = "#FFFDF7";
+  ctx.beginPath(); ctx.ellipse(95, -208, 9, 12, -0.2, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(114, -208, 9, 12, 0.2, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawBird(ctx, x, y, scale, t, sad = false) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  paperShadow(ctx, 10, 5, 0.2);
+
+  // Cute round yellow-gold sparrow body
+  ctx.fillStyle = "#FFB703";
+  ctx.beginPath(); ctx.ellipse(0, 0, 36, 28, 0, 0, TAU); ctx.fill();
+
+  // Belly highlight
+  clearShadow(ctx);
+  ctx.fillStyle = "#FFE599";
+  ctx.beginPath(); ctx.ellipse(4, 8, 22, 16, 0, 0, TAU); ctx.fill();
+
+  // Flapping Wing
+  const flap = Math.sin(t * 14) * 0.45;
+  ctx.save();
+  ctx.translate(-8, -4);
+  ctx.rotate(flap);
+  ctx.fillStyle = "#FB8500";
+  ctx.beginPath(); ctx.ellipse(-10, 0, 22, 12, -0.2, 0, TAU); ctx.fill();
+  ctx.restore();
+
+  // Beak
+  ctx.fillStyle = "#E63946";
+  ctx.beginPath(); ctx.moveTo(32, -4); ctx.lineTo(50, 2); ctx.lineTo(32, 8); ctx.closePath(); ctx.fill();
+
+  // Big Expressive Eye
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(16, -8, 10, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#1D3557";
+  ctx.beginPath(); ctx.arc(18, -8, 5.5, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(20, -10, 2, 0, TAU); ctx.fill();
+
+  // Little teardrop if sad
+  if (sad) {
+    ctx.fillStyle = "#48CAE4";
+    ctx.beginPath(); ctx.arc(16, 6, 4.5, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawElephant(ctx, x, y, scale, t, dizzy = false, muddy = false) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  paperShadow(ctx, 20, 12, 0.25);
+
+  const bodyCol = muddy ? "#8B6F56" : "#8D99AE";
+  const earCol = muddy ? "#785E47" : "#6C757D";
+
+  // Legs
+  ctx.fillStyle = bodyCol;
+  const walk = dizzy ? Math.sin(t * 12) * 14 : Math.sin(t * 5) * 10;
+  ctx.beginPath(); ctx.roundRect(-82, 40 + walk * 0.4, 38, 95, 14); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-24, 40 - walk * 0.4, 38, 95, 14); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(38, 40 + walk * 0.4, 38, 95, 14); ctx.fill();
+
+  // Big Rounded Body
+  ctx.beginPath(); ctx.ellipse(-10, 10, 110, 86, 0, 0, TAU); ctx.fill();
+
+  // Big Head
+  ctx.beginPath(); ctx.arc(-95, -26, 66, 0, TAU); ctx.fill();
+
+  // Swinging Trunk
+  const swing = Math.sin(t * (dizzy ? 9 : 3)) * 18;
+  ctx.lineWidth = 30;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = bodyCol;
+  ctx.beginPath();
+  ctx.moveTo(-142, -10);
+  ctx.quadraticCurveTo(-185 + swing, 45, -155 + swing, 92);
+  ctx.stroke();
+
+  // Flapping Ear
+  clearShadow(ctx);
+  ctx.fillStyle = earCol;
+  ctx.beginPath(); ctx.ellipse(-55, -24, 40, 56, 0.15 + Math.sin(t * 4) * 0.08, 0, TAU); ctx.fill();
+
+  // White Tusk
+  ctx.fillStyle = "#FFFDF7";
+  ctx.beginPath();
+  ctx.moveTo(-132, 8);
+  ctx.quadraticCurveTo(-165, 22, -172, 4);
+  ctx.quadraticCurveTo(-150, 4, -132, -2);
+  ctx.fill();
+
+  // Eye
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(-118, -42, 13, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#1D3557";
+  const px = dizzy ? Math.sin(t * 14) * 4 : 0;
+  ctx.beginPath(); ctx.arc(-120 + px, -42, 6.5, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawBee(ctx, x, y, scale, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // Wings
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  const wy = Math.sin(t * 40) * 6;
+  ctx.beginPath(); ctx.ellipse(-4, -16 + wy, 12, 8, -0.3, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(8, -16 - wy, 12, 8, 0.3, 0, TAU); ctx.fill();
+  // Striped Body
+  ctx.fillStyle = "#FFB703";
+  ctx.beginPath(); ctx.ellipse(0, 0, 18, 13, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#1D1E2C";
+  ctx.fillRect(-5, -11, 5, 22);
+  ctx.fillRect(4, -10, 4, 20);
+  ctx.restore();
+}
+
+function drawFrog(ctx, x, y, scale, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  paperShadow(ctx, 8, 4, 0.2);
+  ctx.fillStyle = "#55A630";
+  ctx.beginPath(); ctx.ellipse(0, 0, 32, 24, 0, 0, TAU); ctx.fill();
+  clearShadow(ctx);
+  ctx.fillStyle = "#AACC00";
+  ctx.beginPath(); ctx.ellipse(0, 6, 22, 14, 0, 0, TAU); ctx.fill();
+  // Pop-out eyes
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(-12, -20, 10, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(12, -20, 10, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#1D3557";
+  ctx.beginPath(); ctx.arc(-12, -20, 5, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(12, -20, 5, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawMudPond(ctx, x, y, rx, ry) {
+  ctx.save();
+  ctx.fillStyle = "#6F4E37";
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "#8D6E63";
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.restore();
+}
+
+st.start((t) => {
+  const { W, H, safe, isPortrait: p, ctx } = st;
+  const { scene: sc, localT, progress: u } = resolveScene(t, SCENES);
+
+  // Gentle full-frame camera breathing centered on canvas
+  const zoom = 1.0 + 0.03 * Math.sin(t * 0.45);
+  ctx.save();
+  ctx.translate(W * 0.5, H * 0.5);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W * 0.5, -H * 0.5);
+  {
+    drawStorySky(ctx, W, H, t, sc.act);
+
+    const groundY = H * 0.74;
+
+    if (sc.act === 0) {
+      // Act 0: Tree + Nest + Sparrow + Proud Elephant shaking tree!
+      const shake = u > 0.55 ? Math.sin(t * 28) * 0.05 : 0;
+      drawTree(ctx, W * 0.28, groundY, p ? 0.95 : 0.85, shake);
+      drawBird(ctx, W * 0.38, groundY - 260 + Math.sin(t * 6) * 8, p ? 1.1 : 1.0, t, u > 0.6);
+      const ex = lerp(W * 1.15, W * 0.70, smoothstep(0.15, 0.75, u));
+      drawElephant(ctx, ex, groundY - 60, p ? 1.15 : 1.0, t, false, false);
+    } else if (sc.act === 1) {
+      // Act 1: Sad bird + 3 tiny friends arrive!
+      drawTree(ctx, W * 0.24, groundY, p ? 0.9 : 0.8, 0);
+      drawBird(ctx, W * 0.35, groundY - 220, 1.15, t, true);
+      const arrive = smoothstep(0.2, 0.75, u);
+      drawBee(ctx, lerp(W * 1.1, W * 0.62, arrive), groundY - 280 + Math.sin(t * 8) * 18, 1.8, t);
+      drawFrog(ctx, lerp(W * 1.1, W * 0.72, arrive), groundY - 10 - Math.abs(Math.sin(t * 4)) * 38, 1.35, t);
+      drawBird(ctx, lerp(W * 1.1, W * 0.55, arrive), groundY - 380 + Math.cos(t * 5) * 12, 0.9, t + 1, false);
+    } else if (sc.act === 2) {
+      // Act 2: Bee buzzing around dizzy elephant!
+      const ex = W * 0.55 + Math.sin(t * 3) * 35;
+      drawElephant(ctx, ex, groundY - 60, p ? 1.25 : 1.1, t, true, false);
+      const bx = ex - 100 + Math.cos(t * 9) * 65;
+      const by = groundY - 130 + Math.sin(t * 11) * 45;
+      drawBee(ctx, bx, by, 1.9, t);
+      drawBird(ctx, W * 0.22, groundY - 340 + Math.sin(t * 6) * 15, 1.0, t, false);
+    } else if (sc.act === 3) {
+      // Act 3: Mud Pond + Frog + Elephant splashes in mud!
+      drawMudPond(ctx, W * 0.52, groundY + 30, W * 0.32, 70);
+      drawFrog(ctx, W * 0.20, groundY - 20 - Math.abs(Math.sin(t * 5)) * 40, 1.3, t);
+      const fall = smoothstep(0.25, 0.55, u);
+      const ey = lerp(groundY - 160, groundY - 20, fall);
+      drawElephant(ctx, W * 0.56, ey, p ? 1.15 : 1.0, t, fall < 0.5, fall >= 0.5);
+      // Splash drops!
+      if (fall > 0.3 && fall < 0.95) {
+        ctx.fillStyle = "#8D6E63";
+        for (let k = 0; k < 10; k++) {
+          const ang = (k / 10) * Math.PI;
+          const dist = (fall - 0.3) * 260;
+          ctx.beginPath();
+          ctx.arc(W * 0.52 + Math.cos(ang) * dist, groundY - Math.sin(ang) * dist * 0.9, 12, 0, TAU);
+          ctx.fill();
+        }
+      }
+    } else {
+      // Act 4: Happy Friends Together under Rainbow!
+      drawTree(ctx, W * 0.22, groundY, p ? 0.85 : 0.78, 0);
+      drawElephant(ctx, W * 0.70, groundY - 55, p ? 1.05 : 0.95, t, false, false);
+      drawBird(ctx, W * 0.42, groundY - 280 + Math.sin(t * 6) * 10, 1.1, t, false);
+      drawBee(ctx, W * 0.54, groundY - 330 + Math.cos(t * 7) * 14, 1.6, t);
+      drawFrog(ctx, W * 0.36, groundY + 10 - Math.abs(Math.sin(t * 4)) * 28, 1.25, t);
+    }
+
+    // Floating storybook sparkles
+    PARTICLES.forEach((pt) => {
+      const px = pt.x * W;
+      const py = ((pt.y - t * pt.spd) % 1 + 1) % 1 * (H * 0.75);
+      ctx.fillStyle = "rgba(255, 250, 210, 0.72)";
+      ctx.beginPath();
+      ctx.arc(px + Math.sin(t * 2 + pt.ph) * 12, py, pt.r, 0, TAU);
+      ctx.fill();
+    });
+  }
+  ctx.restore();
+
+  // Top & Bottom subtle readability gradients
+  const topG = ctx.createLinearGradient(0, 0, 0, safe.top + 220);
+  topG.addColorStop(0, "rgba(20, 32, 24, 0.65)");
+  topG.addColorStop(1, "rgba(20, 32, 24, 0)");
+  ctx.fillStyle = topG;
+  ctx.fillRect(0, 0, W, safe.top + 220);
+
+  const botG = ctx.createLinearGradient(0, safe.bottom - 200, 0, H);
+  botG.addColorStop(0, "rgba(20, 32, 24, 0)");
+  botG.addColorStop(1, "rgba(18, 28, 22, 0.90)");
+  ctx.fillStyle = botG;
+  ctx.fillRect(0, safe.bottom - 200, W, H - (safe.bottom - 200));
+
+  const alpha = smoothstep(0, 0.25, localT) * (1 - smoothstep(0.90, 1.0, u));
+  // Top Story Title
+  st.drawText(sc.head, W * 0.5, safe.top + 28, {
+    size: p ? 62 : 54, weight: 900, align: "center", baseline: "top",
+    family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+    color: "#FFE066", strokeColor: "#142018", strokeWidth: 7,
+    alpha, maxWidth: safe.w * 0.9, role: "headline"
+  });
+
+  // Bottom Story Subtitle
+  st.drawText(sc.sub, W * 0.5, safe.bottom - 96, {
+    size: p ? 40 : 36, weight: 800, align: "center", baseline: "top",
+    family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+    color: "#FFFFFF", strokeColor: "#142018", strokeWidth: 6,
+    alpha, maxWidth: safe.w * 0.9, role: "caption"
+  });
+});
+</script>
+</body>
+</html>

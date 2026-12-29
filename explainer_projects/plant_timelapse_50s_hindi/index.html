@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>एक नन्हे बीज से फूल तक · 45 दिनों का 3D टाइमलैप्स</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep, createRng, TAU } from "/core/runtime/motion.js";
+import { createPhysicalWorld } from "/core/runtime/physical-world.js";
+import { resolveScene } from "/core/runtime/cinema.js";
+
+const DURATION = 50;
+const shots = [
+  { start: 0,    end: 9.0,  title: "बीज का जागना",       head: "एक छोटा सा बीज...",     sub: "अंधेरी मिट्टी में छिपा जीवन का रहस्य" },
+  { start: 9.0,  end: 19.0, title: "मिट्टी से बाहर",     head: "पहली कोपल!",           sub: "जड़ें नीचे और तना सूरज की ओर" },
+  { start: 19.0, end: 31.0, title: "तेज़ विकास",         head: "45 दिनों का सफ़र",      sub: "हर पत्ते में सूरज की ऊर्जा" },
+  { start: 31.0, end: 41.0, title: "फूल का खिलना",       head: "प्रकृति का जादू!",       sub: "धीरे-धीरे खिलती रंगीन पंखुड़ियाँ" },
+  { start: 41.0, end: 50.0, title: "सब्सक्राइब और सीख",   head: "कभी हार मत मानो!",     sub: "रोज़ ऐसे 3D वीडियो के लिए Subscribe करें 🔔" }
+];
+
+const st = new ExplainerStage({
+  id: "plant-timelapse-3d-hindi",
+  title: document.title,
+  duration: DURATION,
+  fps: 30,
+  bg: "#0e1a14",
+  chapters: shots.map(({ start, title }) => ({ start, title })),
+  events: [
+    { t: 0.2, sfx: "chime", gain: 0.35 },
+    { t: 9.0, sfx: "whoosh", gain: 0.35 },
+    { t: 19.0, sfx: "riser", gain: 0.30 },
+    { t: 31.0, sfx: "chime", gain: 0.45 },
+    { t: 36.0, sfx: "pop", gain: 0.35 },
+    { t: 41.0, sfx: "chime", gain: 0.55 }
+  ]
+});
+st.meta.bgm = "minimal_pad";
+st.minimalHud = true;
+
+// 3D World Setup: Warm Botanical Studio + Underground Soil Cutaway
+const world = createPhysicalWorld("noir-maquette", { floor: false, fogDensity: 0.015, shadowSpan: 10 });
+const { scene, camera, sun, hemi, rim, renderer, canvas } = world;
+scene.background = new THREE.Color(0x0f1f19);
+scene.fog.color.set(0x0f1f19);
+sun.color.set(0xffe6b3);
+sun.intensity = 3.3;
+sun.position.set(5, 10, 6);
+hemi.color.set(0xaee6ff);
+hemi.groundColor.set(0x2b1d12);
+hemi.intensity = 0.85;
+rim.color.set(0x88ffd2);
+rim.intensity = 1.0;
+rim.position.set(-5, 4, -6);
+
+// Terracotta Pot / Soil Cylinder Cutaway
+const soilGroup = new THREE.Group();
+const soilMat = new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.95 });
+const soilTopMat = new THREE.MeshStandardMaterial({ color: 0x4b3220, roughness: 0.92 });
+const soilBody = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.2, 2.4, 48), soilMat);
+soilBody.position.y = -1.21;
+soilBody.receiveShadow = true;
+soilGroup.add(soilBody);
+
+// Rich grass moss rim around soil top
+const mossMat = new THREE.MeshStandardMaterial({ color: 0x265c2c, roughness: 0.88 });
+const mossRing = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.14, 12, 48), mossMat);
+mossRing.rotation.x = Math.PI / 2;
+mossRing.position.y = -0.02;
+soilGroup.add(mossRing);
+
+// Pebble details on soil
+const rng = createRng(4207);
+const pebbleMat = new THREE.MeshStandardMaterial({ color: 0x6e5d52, roughness: 0.85 });
+for (let i = 0; i < 24; i++) {
+  const ang = rng() * TAU;
+  const rad = 0.4 + rng() * 1.9;
+  const p = new THREE.Mesh(new THREE.DodecahedronGeometry(0.05 + rng() * 0.06, 0), pebbleMat);
+  p.position.set(Math.cos(ang) * rad, 0.01, Math.sin(ang) * rad);
+  p.scale.y = 0.55;
+  soilGroup.add(p);
+}
+scene.add(soilGroup);
+
+// Seed (splits slightly as sprout emerges)
+const seedMat = new THREE.MeshStandardMaterial({ color: 0x9e632b, roughness: 0.52 });
+const seedMesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 16), seedMat);
+seedMesh.scale.set(0.85, 1.35, 0.72);
+seedMesh.position.set(0, -0.35, 0);
+seedMesh.castShadow = true;
+scene.add(seedMesh);
+
+// Underground Roots (grow downward during Act 1-3)
+const rootMat = new THREE.MeshStandardMaterial({ color: 0xe6d3b3, roughness: 0.75 });
+const roots = [];
+for (let r = 0; r < 6; r++) {
+  const ang = (r / 6) * TAU + 0.3;
+  const pts = [];
+  for (let k = 0; k <= 10; k++) {
+    const f = k / 10;
+    const spread = (r === 0 ? 0.04 : 0.45 + 0.2 * (r % 2)) * f;
+    pts.push(new THREE.Vector3(
+      Math.cos(ang) * spread + 0.05 * Math.sin(f * 6 + r),
+      -0.38 - f * (r === 0 ? 1.3 : 0.95),
+      Math.sin(ang) * spread
+    ));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, r === 0 ? 0.032 : 0.018, 8, false), rootMat);
+  scene.add(mesh);
+  roots.push(mesh);
+}
+
+// Main Curved Stem (segmented cylinders so it grows organically upward)
+const stemMat = new THREE.MeshStandardMaterial({ color: 0x45a846, roughness: 0.52 });
+const stemSegments = 36;
+const stemParts = [];
+const stemCurvePts = [];
+for (let i = 0; i <= stemSegments; i++) {
+  const f = i / stemSegments;
+  stemCurvePts.push(new THREE.Vector3(
+    0.16 * Math.sin(f * Math.PI * 1.4),
+    -0.3 + f * 3.5,
+    0.10 * Math.cos(f * Math.PI * 1.2) - 0.10
+  ));
+}
+const stemCurve = new THREE.CatmullRomCurve3(stemCurvePts);
+for (let i = 0; i < stemSegments; i++) {
+  const f0 = i / stemSegments;
+  const f1 = (i + 1) / stemSegments;
+  const p0 = stemCurve.getPoint(f0);
+  const p1 = stemCurve.getPoint(f1);
+  const radius = lerp(0.068, 0.028, f0);
+  const segLen = p0.distanceTo(p1) * 1.15;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.94, radius, segLen, 12), stemMat);
+  m.position.copy(p0).lerp(p1, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+  m.castShadow = true;
+  scene.add(m);
+  stemParts.push({ mesh: m, f: f0 });
+}
+
+// Leaf Geometry Builder
+function createLeafMesh(colorHex = 0x399e3c) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(0.24, 0.14, 0.34, 0.52, 0, 0.86);
+  shape.bezierCurveTo(-0.34, 0.52, -0.24, 0.14, 0, 0);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.014, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 });
+  geo.rotateX(Math.PI / 2);
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42, side: THREE.DoubleSide });
+  const leaf = new THREE.Mesh(geo, mat);
+  leaf.castShadow = true;
+  leaf.receiveShadow = true;
+  return leaf;
+}
+
+// 14 Leaves spiraling up the stem (phyllotaxis golden angle)
+const leaves = [];
+for (let i = 0; i < 14; i++) {
+  const f = 0.18 + (i / 14) * 0.68;
+  const pos = stemCurve.getPoint(f);
+  const holder = new THREE.Group();
+  holder.position.copy(pos);
+  holder.rotation.y = i * 2.39996; // Golden angle 137.5°
+  const leaf = createLeafMesh(i % 2 === 0 ? 0x3db043 : 0x2e8f38);
+  const size = lerp(0.55, 1.15, Math.sin((i / 14) * Math.PI));
+  leaf.scale.setScalar(size);
+  holder.add(leaf);
+  scene.add(holder);
+  leaves.push({ holder, leaf, appearF: f + 0.04, baseScale: size });
+}
+
+// Flower Crown at top of stem
+const flowerTip = stemCurve.getPoint(1.0);
+const flowerGroup = new THREE.Group();
+flowerGroup.position.copy(flowerTip);
+scene.add(flowerGroup);
+
+// Golden Pollen Center
+const centerMat = new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.35, emissive: 0x3d2600 });
+const flowerCenter = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 16), centerMat);
+flowerCenter.scale.y = 0.65;
+flowerGroup.add(flowerCenter);
+
+// Green Sepals (5)
+const sepals = [];
+for (let i = 0; i < 5; i++) {
+  const g = new THREE.Group();
+  g.rotation.y = (i / 5) * TAU;
+  const s = createLeafMesh(0x2d7a31);
+  s.scale.set(0.35, 0.35, 0.45);
+  g.add(s);
+  flowerGroup.add(g);
+  sepals.push(g);
+}
+
+// Two Rings of Vibrant Crimson-Gold Petals (16 total)
+const petals = [];
+const petalShape = new THREE.Shape();
+petalShape.moveTo(0, 0);
+petalShape.bezierCurveTo(0.18, 0.16, 0.22, 0.48, 0, 0.72);
+petalShape.bezierCurveTo(-0.22, 0.48, -0.18, 0.16, 0, 0);
+const petalGeo = new THREE.ExtrudeGeometry(petalShape, { depth: 0.015, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2 });
+petalGeo.rotateX(Math.PI / 2);
+
+for (let ring = 0; ring < 2; ring++) {
+  const count = ring === 0 ? 7 : 9;
+  const col = ring === 0 ? 0xff4d6d : 0xff8fa3;
+  const pMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.32, emissive: 0x26050b });
+  for (let i = 0; i < count; i++) {
+    const holder = new THREE.Group();
+    holder.rotation.y = (i / count) * TAU + ring * 0.35;
+    const mesh = new THREE.Mesh(petalGeo, pMat);
+    mesh.scale.setScalar(ring === 0 ? 0.85 : 1.05);
+    mesh.castShadow = true;
+    holder.add(mesh);
+    flowerGroup.add(holder);
+    petals.push({ holder, ring });
+  }
+}
+
+// Floating Golden Pollen Motes
+const motes = [];
+const moteMat = new THREE.MeshBasicMaterial({ color: 0xffe484 });
+for (let i = 0; i < 28; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.018 + rng() * 0.018, 8, 8), moteMat);
+  m.userData = {
+    bx: (rng() - 0.5) * 3.8,
+    by: 0.5 + rng() * 3.8,
+    bz: (rng() - 0.5) * 3.8,
+    spd: 0.5 + rng() * 1.1,
+    ph: rng() * TAU
+  };
+  scene.add(m);
+  motes.push(m);
+}
+
+const camTarget = new THREE.Vector3();
+function updatePlant(t) {
+  const { index: shot, progress: u } = resolveScene(t, shots);
+  const p = st.isPortrait;
+
+  // Global growth progress 0 -> 1 across 0s..32s
+  const grow = smoothstep(1.5, 31.0, t);
+  // Bloom progress 0 -> 1 across 30s..41s
+  const bloom = smoothstep(30.0, 41.0, t);
+  // Subtle breeze sway
+  const sway = Math.sin(t * 1.6) * 0.03 * grow;
+
+  // Seed visibility / slight lift
+  seedMesh.visible = t < 18;
+  seedMesh.scale.set(0.85, 1.35 + 0.25 * smoothstep(2, 8, t), 0.72);
+
+  // Underground roots scale in smoothly
+  const rootGrow = smoothstep(1.0, 14.0, t);
+  roots.forEach((rm) => {
+    rm.visible = rootGrow > 0.02;
+    rm.scale.setScalar(rootGrow);
+  });
+
+  // Stem segments emerge progressively
+  stemParts.forEach(({ mesh, f }) => {
+    const local = clamp((grow - f * 0.92) / 0.08, 0, 1);
+    mesh.visible = local > 0.01;
+    mesh.scale.set(local, local, local);
+  });
+
+  // Leaves unfurl as stem passes them
+  leaves.forEach(({ holder, leaf, appearF, baseScale }) => {
+    const lf = clamp((grow - appearF) / 0.14, 0, 1);
+    holder.visible = lf > 0.01;
+    const unfurl = smoothstep(0, 1, lf);
+    leaf.scale.setScalar(baseScale * unfurl);
+    leaf.rotation.x = lerp(1.15, 0.28 + sway, unfurl);
+  });
+
+  // Flower bud & bloom
+  const budScale = smoothstep(25.0, 31.0, t);
+  flowerGroup.visible = budScale > 0.01;
+  flowerGroup.scale.setScalar(budScale);
+  flowerGroup.rotation.z = sway;
+
+  sepals.forEach((s) => {
+    s.rotation.x = lerp(1.25, -0.35, bloom);
+  });
+  petals.forEach(({ holder, ring }) => {
+    const openAngle = ring === 0 ? lerp(1.38, 0.35, bloom) : lerp(1.42, -0.05, bloom);
+    holder.rotation.x = openAngle + sway * 0.4;
+  });
+
+  // Day-night gentle sun arc during timelapse Act 3
+  if (shot === 2) {
+    const cycle = t * 1.4;
+    sun.position.set(Math.cos(cycle) * 8, 6 + Math.abs(Math.sin(cycle)) * 6, 6);
+    sun.intensity = 2.4 + 1.2 * Math.abs(Math.sin(cycle));
+  } else {
+    sun.position.set(5, 10, 6);
+    sun.intensity = 3.3;
+  }
+
+  // Pollen motes drift
+  motes.forEach((m) => {
+    m.visible = t > 28;
+    const d = m.userData;
+    m.position.set(
+      d.bx + Math.sin(t * d.spd + d.ph) * 0.22,
+      d.by + Math.cos(t * d.spd * 0.7 + d.ph) * 0.18,
+      d.bz + Math.sin(t * d.spd * 0.5 + d.ph) * 0.22
+    );
+  });
+
+  // Camera Choreography per Act
+  if (shot === 0) {
+    // Underground seed awakening + root emergence (cutaway view)
+    camera.position.set(lerp(0.6, -0.4, u), lerp(-0.3, 0.15, u), p ? 3.2 : 2.5);
+    camTarget.set(0, -0.35, 0);
+    camera.fov = p ? 46 : 38;
+  } else if (shot === 1) {
+    // Rising above soil as sprout breaks ground
+    camera.position.set(lerp(-0.4, 0.9, u), lerp(0.35, 1.35, u), p ? 3.4 : 2.6);
+    camTarget.set(0, lerp(0.15, 0.85, u), 0);
+    camera.fov = p ? 46 : 38;
+  } else if (shot === 2) {
+    // Orbiting rising plant as leaves spiral out
+    const ang = lerp(0.5, 2.5, u);
+    const dist = p ? 4.4 : 3.4;
+    camera.position.set(Math.sin(ang) * dist, lerp(1.5, 2.8, u), Math.cos(ang) * dist);
+    camTarget.set(0, lerp(1.1, 2.0, u), 0);
+    camera.fov = p ? 48 : 40;
+  } else if (shot === 3) {
+    // Macro orbit on blooming flower crown
+    const ang = lerp(2.5, 4.2, u);
+    const dist = p ? 2.4 : 1.9;
+    camera.position.set(Math.sin(ang) * dist, lerp(3.8, 4.2, u), Math.cos(ang) * dist);
+    camTarget.set(flowerTip.x, flowerTip.y + 0.1, flowerTip.z);
+    camera.fov = p ? 42 : 34;
+  } else {
+    // Hero reveal pull-back of full blooming plant
+    const dist = lerp(3.8, p ? 5.6 : 4.3, u);
+    camera.position.set(lerp(-1.2, 0.4, u), lerp(3.4, 2.8, u), dist);
+    camTarget.set(0, 2.15, 0);
+    camera.fov = p ? 50 : 40;
+  }
+
+  camera.aspect = st.W / st.H;
+  camera.lookAt(camTarget);
+  camera.updateProjectionMatrix();
+}
+
+function drawOverlay(t) {
+  const { index: shot, progress: u } = resolveScene(t, shots);
+  const s = shots[shot];
+  const { safe, W, H, isPortrait: p, ctx } = st;
+  const fade = smoothstep(0, 0.12, u) * (1 - smoothstep(0.88, 1.0, u));
+
+  // Top & Bottom cinema gradient
+  const topGrad = ctx.createLinearGradient(0, 0, 0, safe.top + 280);
+  topGrad.addColorStop(0, "rgba(8, 16, 12, 0.88)");
+  topGrad.addColorStop(1, "rgba(8, 16, 12, 0)");
+  ctx.fillStyle = topGrad;
+  ctx.fillRect(0, 0, W, safe.top + 280);
+
+  const botGrad = ctx.createLinearGradient(0, safe.bottom - 180, 0, H);
+  botGrad.addColorStop(0, "rgba(8, 16, 12, 0)");
+  botGrad.addColorStop(1, "rgba(8, 16, 12, 0.92)");
+  ctx.fillStyle = botGrad;
+  ctx.fillRect(0, safe.bottom - 180, W, H - (safe.bottom - 180));
+
+  // Live Day Counter (दिन 1 -> दिन 45)
+  const day = Math.min(45, Math.max(1, Math.round(1 + (t / 42) * 44)));
+  st.drawText(`दिन ${day} / 45`, W * 0.5, safe.top + 16, {
+    size: p ? 40 : 34, weight: 700, align: "center", baseline: "top",
+    family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+    color: "#80ffb4", strokeColor: "#08100c", strokeWidth: 5,
+    alpha: 0.95, maxWidth: safe.w * 0.6, role: "daycounter"
+  });
+
+  // Top Headline
+  st.drawText(s.head, W * 0.5, safe.top + 74, {
+    size: p ? 68 : 60, weight: 800, align: "center", baseline: "top",
+    family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+    color: "#ffe066", strokeColor: "#08100c", strokeWidth: 6,
+    alpha: fade, maxWidth: safe.w * 0.9, role: "headline"
+  });
+
+  // Bottom Explanatory Sub-banner
+  st.drawText(s.sub, W * 0.5, safe.bottom - 88, {
+    size: p ? 42 : 38, weight: 700, align: "center", baseline: "top",
+    family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+    color: "#ffffff", strokeColor: "#08100c", strokeWidth: 5,
+    alpha: fade, maxWidth: safe.w * 0.9, role: "caption"
+  });
+}
+
+st.start((t) => {
+  updatePlant(t);
+  if (canvas.width !== st.W || canvas.height !== st.H) renderer.setSize(st.W, st.H, false);
+  renderer.render(scene, camera);
+  st.ctx.drawImage(canvas, 0, 0);
+  drawOverlay(t);
+});
+</script>
+</body>
+</html>

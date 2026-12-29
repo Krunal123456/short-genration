@@ -1,0 +1,32 @@
+# Secrets & OAuth tokens
+.env
+.env.*
+*youtube_token*.json
+*client_secret*.json
+*.pem
+*.key
+
+# Rendered media & temp build artifacts
+output/
+temp_render/
+**/output/
+**/audio/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.ogg
+*.webp
+*.srt
+
+# Dependencies & OS files
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+*.pyc
+.DS_Store
+.agents/
+stickman-skill/
+stickman-video-director/

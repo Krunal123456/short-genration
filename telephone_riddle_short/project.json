@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "style": "B1",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "voice": {
+    "path": "narration.wav",
+    "lead": 0,
+    "tail": 0
+  },
+  "ambience": [
+    { "path": "ambient.wav", "start": 0, "end": 30, "gain": 0.08 }
+  ],
+  "captions": [
+    { "start": 0.2, "end": 2.8, "text": "एक अनोखी पहेली! बिना पंखों के उड़ती हूँ।" },
+    { "start": 2.8, "end": 5.8, "text": "सात समंदर पार बात कराती हूँ।" },
+    { "start": 6.2, "end": 8.8, "text": "ना मेरा कोई रूप, ना मेरा कोई रंग है।" },
+    { "start": 8.8, "end": 11.8, "text": "फिर भी अपनों की आवाज़ घर ले आती हूँ।" },
+    { "start": 12.2, "end": 14.8, "text": "साल अठारह सौ छिहत्तर में बड़ा चमत्कार हुआ।" },
+    { "start": 14.8, "end": 17.8, "text": "ग्राहम बेल ने मुझे दुनिया से मिलाया था।" },
+    { "start": 18.2, "end": 20.8, "text": "पहले तारों से दीवारों पर बंधी रहती थी।" },
+    { "start": 20.8, "end": 23.8, "text": "आज हर जेब में स्मार्ट बनकर घूमती हूँ।" },
+    { "start": 24.2, "end": 26.8, "text": "पहचान गए ना? सही जवाब है: टेलीफ़ोन!" },
+    { "start": 26.8, "end": 29.6, "text": "क्या आपने सही अंदाज़ा लगाया था?" }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 6,
+      "layers": [
+        {
+          "type": "image",
+          "path": "bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "id": "flying_globe",
+          "type": "image",
+          "path": "soundwaves_globe.png",
+          "x": 720,
+          "y": 160,
+          "w": 350,
+          "h": 350
+        },
+        {
+          "id": "stickman_puzzled",
+          "type": "image",
+          "path": "stickman_thinking.png",
+          "x": 120,
+          "y": 150,
+          "w": 380,
+          "h": 380,
+          "motion": {
+            "role": "actor",
+            "reason": "Puzzled stickman wonders about the mysterious riddle"
+          },
+          "keys": [
+            { "t": 0, "x": 120, "y": 150 },
+            { "t": 6, "x": 260, "y": 170 }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 6,
+      "end": 12,
+      "layers": [
+        {
+          "type": "image",
+          "path": "bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "id": "sound_waves_prop",
+          "type": "image",
+          "path": "soundwaves_globe.png",
+          "x": 740,
+          "y": 180,
+          "w": 320,
+          "h": 320
+        },
+        {
+          "id": "stickman_hearing",
+          "type": "image",
+          "path": "stickman_listening.png",
+          "x": 160,
+          "y": 160,
+          "w": 380,
+          "h": 380,
+          "motion": {
+            "role": "actor",
+            "reason": "Stickman hears distant voices through the acoustic receiver"
+          },
+          "keys": [
+            { "t": 0, "x": 160, "y": 160 },
+            { "t": 6, "x": 320, "y": 140 }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 12,
+      "end": 18,
+      "layers": [
+        {
+          "type": "image",
+          "path": "bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "id": "graham_bell",
+          "type": "image",
+          "path": "bell_inventor.png",
+          "x": 200,
+          "y": 140,
+          "w": 420,
+          "h": 420,
+          "motion": {
+            "role": "actor",
+            "reason": "Alexander Graham Bell experiments with the liquid transmitter apparatus"
+          },
+          "keys": [
+            { "t": 0, "x": 200, "y": 140 },
+            { "t": 6, "x": 380, "y": 160 }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 18,
+      "end": 24,
+      "layers": [
+        {
+          "type": "image",
+          "path": "bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "id": "telephone_evolution",
+          "type": "image",
+          "path": "phones_evolution.png",
+          "x": 220,
+          "y": 150,
+          "w": 420,
+          "h": 420,
+          "motion": {
+            "role": "prop",
+            "reason": "Telephone transforms from antique wall unit into modern smartphone"
+          },
+          "keys": [
+            { "t": 0, "x": 220, "y": 150 },
+            { "t": 6, "x": 420, "y": 170 }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 24,
+      "end": 30,
+      "layers": [
+        {
+          "type": "image",
+          "path": "bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "id": "celebrating_actor",
+          "type": "image",
+          "path": "celebration_phone.png",
+          "x": 240,
+          "y": 160,
+          "w": 400,
+          "h": 400,
+          "motion": {
+            "role": "actor",
+            "reason": "Jumping stickman celebrates guessing the telephone riddle correctly"
+          },
+          "keys": [
+            { "t": 0, "x": 240, "y": 160 },
+            { "t": 6, "x": 440, "y": 130 }
+          ]
+        }
+      ]
+    }
+  ],
+  "sfx": [],
+  "reference_review": {
+    "author_id": "",
+    "capability": {
+      "mode": "sample_target",
+      "environment": "",
+      "limitations": []
+    }
+  }
+}

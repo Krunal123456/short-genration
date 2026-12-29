@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Gemini 4 Lineup Explained · Carbon, Neon, Hydrogen vs GPT-5 & Claude 5</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep, springStagger, Easing, createRng } from "/core/runtime/motion.js";
+import { resolveScene } from "/core/runtime/cinema.js";
+
+const DURATION = 80;
+const SCENES = [
+  { start: 0.0,  end: 10.0, act: 0, title: "Google's Latest Gemini 4 Lineup",    kicker: "2026 AI MODEL GUIDE",        headline: "Google Replaced Pro & Flash" },
+  { start: 10.0, end: 22.0, act: 1, title: "Gemini 4 Carbon",                    kicker: "MODEL 01 · FLAGSHIP BRAIN",  headline: "Gemini 4 Carbon" },
+  { start: 22.0, end: 34.0, act: 2, title: "Gemini 4 Neon",                      kicker: "MODEL 02 · CODING & ML",     headline: "Gemini 4 Neon" },
+  { start: 34.0, end: 46.0, act: 3, title: "Gemini 4 Hydrogen",                  kicker: "MODEL 03 · DAILY WORKHORSE", headline: "Gemini 4 Hydrogen" },
+  { start: 46.0, end: 58.0, act: 4, title: "Flash-Lite, Live & Decisions 2",     kicker: "MODELS 04–06 · SPECIALISTS", headline: "Ultra-Fast & Real-Time" },
+  { start: 58.0, end: 71.0, act: 5, title: "Gemini 4 vs GPT-5.6 vs Claude 5",    kicker: "COMPETITOR BENCHMARK",       headline: "How Does Gemini Compare?" },
+  { start: 71.0, end: 80.0, act: 6, title: "Which Model Should You Pick?",       kicker: "FINAL VERDICT",              headline: "Pick Your Gemini Model" }
+];
+
+const st = new ExplainerStage({
+  id: "gemini-4-keynote-2026",
+  title: document.title,
+  duration: DURATION,
+  fps: 30,
+  bg: "#ECEFF4",
+  chapters: SCENES.map(({ start, title }) => ({ start, title })),
+  events: [
+    { t: 0.2, sfx: "impact", gain: 0.45 },
+    { t: 8.5, sfx: "whoosh", gain: 0.35 },
+    { t: 18.5, sfx: "whoosh", gain: 0.35 },
+    { t: 28.0, sfx: "whoosh", gain: 0.35 },
+    { t: 37.5, sfx: "click", gain: 0.4 },
+    { t: 46.5, sfx: "riser", gain: 0.35 },
+    { t: 47.0, sfx: "stamp", gain: 0.5 },
+    { t: 57.5, sfx: "chime", gain: 0.55 }
+  ]
+});
+st.meta.bgm = "editorial_pulse";
+st.minimalHud = true;
+
+const MODELS = [
+  {
+    name: "Gemini 4 Carbon",
+    tag: "DEEPEST REASONING",
+    accent: "#0F172A",
+    chipBg: "#E2E8F0",
+    metric: "1M Context",
+    sub: "Long Decode · Low/Med/High Thinking",
+    bullets: ["Hardest science & architecture", "Complex multi-step agents", "Native text, video, audio & PDFs"]
+  },
+  {
+    name: "Gemini 4 Neon",
+    tag: "HEAVY CODING & ML",
+    accent: "#2563EB",
+    chipBg: "#DBEAFE",
+    metric: "xhigh Mode",
+    sub: "Fast End-to-End Frontier Logic",
+    bullets: ["Advanced software & ML tasks", "Top-tier capability index scores", "1M unified context window"]
+  },
+  {
+    name: "Gemini 4 Hydrogen",
+    tag: "DAILY WORKHORSE",
+    accent: "#0D9488",
+    chipBg: "#CCFBF1",
+    metric: "Best Value",
+    sub: "Replaces Older Flash Tiers",
+    bullets: ["Fast everyday coding & agents", "Supports low to xhigh thinking", "High-speed multimodal parsing"]
+  },
+  {
+    name: "3.5 Flash-Lite",
+    tag: "LOWEST LATENCY",
+    accent: "#EA580C",
+    chipBg: "#FFEDD5",
+    metric: "Ultra-Fast",
+    sub: "High-Volume & Cost-Sensitive",
+    bullets: ["Minimal thinking default", "1M input token window", "Built for massive scale pipelines"]
+  },
+  {
+    name: "Gemini 4 Live",
+    tag: "REAL-TIME DUPLEX",
+    accent: "#7C3AED",
+    chipBg: "#EDE9FE",
+    metric: "WebSocket",
+    sub: "Low Time-to-First-Audio Voice",
+    bullets: ["Live two-way voice & video", "Custom voice controls", "Interruptible streaming dialogue"]
+  },
+  {
+    name: "Decisions 2",
+    tag: "RUBRIC SCORING",
+    accent: "#BE123C",
+    chipBg: "#FFE4E6",
+    metric: "Milliseconds",
+    sub: "Strict Probability Outputs",
+    bullets: ["Evaluates fixed rubrics instantly", "Returns calibrated scores", "Zero verbose text overhead"]
+  }
+];
+
+const BENCHMARKS = [
+  { label: "Long Context & Multimodal (1M)", gemini: 0.98, gpt: 0.78, claude: 0.76, winner: "Gemini 4" },
+  { label: "Speed-to-Cost Efficiency",       gemini: 0.95, gpt: 0.80, claude: 0.68, winner: "Gemini 4" },
+  { label: "Math & Terminal Automation",     gemini: 0.89, gpt: 0.96, claude: 0.88, winner: "GPT-5.6" },
+  { label: "Code Refactor & Writing Nuance", gemini: 0.88, gpt: 0.91, claude: 0.96, winner: "Claude 5" }
+];
+
+function drawRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function drawBackground(ctx, W, H, t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#F6F8FC");
+  g.addColorStop(0.55, "#ECEFF4");
+  g.addColorStop(1, "#DFE5F0");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle architectural blueprint grid
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.045)";
+  ctx.lineWidth = 1;
+  const step = 64;
+  for (let x = 0; x < W; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Soft ambient keynote glow
+  const gx = W * (0.5 + 0.15 * Math.sin(t * 0.25));
+  const rad = ctx.createRadialGradient(gx, H * 0.35, 20, gx, H * 0.35, W * 0.55);
+  rad.addColorStop(0, "rgba(37, 99, 235, 0.07)");
+  rad.addColorStop(1, "rgba(37, 99, 235, 0)");
+  ctx.fillStyle = rad;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawHeader(ctx, sc, localT, W, safe, p) {
+  const alpha = smoothstep(0, 0.35, localT);
+  const yBase = safe.top + (p ? 18 : 12);
+
+  st.drawChip(sc.kicker, W * 0.5, yBase + 22, {
+    size: p ? 24 : 20, weight: 800,
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: "#2563EB", bgColor: "rgba(37, 99, 235, 0.11)",
+    borderColor: "rgba(37, 99, 235, 0.25)",
+    padX: 18, padY: 8, radius: 999, alpha, role: "kicker"
+  });
+
+  st.drawText(sc.headline, W * 0.5, yBase + (p ? 66 : 54), {
+    size: p ? 62 : 56, weight: 900, align: "center", baseline: "top",
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: "#0F172A", alpha, maxWidth: safe.w * 0.92, role: "headline"
+  });
+}
+
+function drawModelCard(ctx, m, x, y, w, h, alpha, highlight, t) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Card drop shadow
+  ctx.shadowColor = highlight ? "rgba(37, 99, 235, 0.18)" : "rgba(15, 23, 42, 0.08)";
+  ctx.shadowBlur = highlight ? 36 : 20;
+  ctx.shadowOffsetY = highlight ? 14 : 8;
+
+  ctx.fillStyle = "#FFFFFF";
+  drawRoundRect(ctx, x, y, w, h, 24);
+  ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+  ctx.lineWidth = highlight ? 3 : 1.5;
+  ctx.strokeStyle = highlight ? m.accent : "rgba(15, 23, 42, 0.09)";
+  drawRoundRect(ctx, x, y, w, h, 24);
+  ctx.stroke();
+
+  // Top color accent bar
+  ctx.fillStyle = m.accent;
+  drawRoundRect(ctx, x + 22, y + 20, Math.min(90, w * 0.25), 6, 3);
+  ctx.fill();
+
+  // Tag badge
+  st.drawText(m.tag, x + 24, y + 40, {
+    size: 16, weight: 800, align: "left", baseline: "top",
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: m.accent, alpha, maxWidth: w - 48, role: "card-tag"
+  });
+
+  // Model Name
+  st.drawText(m.name, x + 24, y + 66, {
+    size: 32, weight: 900, align: "left", baseline: "top",
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: "#0F172A", alpha, maxWidth: w - 48, role: "card-title"
+  });
+
+  // Big Metric
+  st.drawText(m.metric, x + 24, y + 114, {
+    size: 28, weight: 800, align: "left", baseline: "top",
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: m.accent, alpha, maxWidth: w - 48, role: "card-metric"
+  });
+
+  // Subtitle
+  st.drawText(m.sub, x + 24, y + 154, {
+    size: 18, weight: 600, align: "left", baseline: "top",
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: "#475569", alpha, maxWidth: w - 48, role: "card-sub"
+  });
+
+  // Animated activity bar at bottom
+  const barW = w - 48;
+  ctx.fillStyle = "#F1F5F9";
+  drawRoundRect(ctx, x + 24, y + h - 30, barW, 8, 4);
+  ctx.fill();
+  const fillFrac = highlight ? 0.55 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.5)) : 0.72;
+  ctx.fillStyle = m.accent;
+  drawRoundRect(ctx, x + 24, y + h - 30, barW * fillFrac, 8, 4);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawSpotlightPanel(ctx, m, safe, W, H, p, localT, t) {
+  const enter = Easing.easeOutCubic(clamp(localT / 0.55, 0, 1));
+  const panelW = Math.min(safe.w * (p ? 0.94 : 0.82), 1460);
+  const panelH = p ? 860 : 540;
+  const px = (W - panelW) * 0.5;
+  const py = (p ? safe.top + 220 : safe.top + 165) + (1 - enter) * 40;
+
+  ctx.save();
+  ctx.globalAlpha = enter;
+  ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+  ctx.shadowBlur = 42;
+  ctx.shadowOffsetY = 18;
+  ctx.fillStyle = "#FFFFFF";
+  drawRoundRect(ctx, px, py, panelW, panelH, 32);
+  ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = m.accent;
+  drawRoundRect(ctx, px, py, panelW, panelH, 32);
+  ctx.stroke();
+
+  // Left/Top Badge
+  st.drawChip(m.tag, px + (p ? panelW * 0.5 : 140), py + 44, {
+    size: 18, weight: 800,
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: m.accent, bgColor: m.chipBg, borderColor: m.accent,
+    padX: 16, padY: 8, radius: 999, alpha: enter, role: "spot-tag"
+  });
+
+  // Hero Metric Callout
+  const mx = p ? px + panelW * 0.5 : px + 50;
+  const my = p ? py + 95 : py + 95;
+  st.drawText(m.metric, mx, my, {
+    size: p ? 64 : 74, weight: 900, align: p ? "center" : "left", baseline: "top",
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: m.accent, alpha: enter, maxWidth: panelW - 100, role: "spot-metric"
+  });
+
+  st.drawText(m.sub, mx, my + (p ? 82 : 94), {
+    size: p ? 26 : 28, weight: 700, align: p ? "center" : "left", baseline: "top",
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: "#334155", alpha: enter, maxWidth: panelW - 100, role: "spot-sub"
+  });
+
+  // Animated 4x4 Neural Matrix Visual on Right (or Bottom in Portrait)
+  const matSize = p ? 210 : 250;
+  const matX = p ? px + (panelW - matSize) * 0.5 : px + panelW - matSize - 56;
+  const matY = p ? py + 240 : py + 60;
+  ctx.fillStyle = "#0F172A";
+  drawRoundRect(ctx, matX, matY, matSize, matSize, 26);
+  ctx.fill();
+
+  const cell = (matSize - 52) / 4;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 4.2 + r * 0.9 + c * 1.1));
+      ctx.fillStyle = m.accent;
+      ctx.globalAlpha = enter * pulse;
+      drawRoundRect(ctx, matX + 20 + c * (cell + 4), matY + 20 + r * (cell + 4), cell - 4, cell - 4, 6);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = enter;
+
+  // Bullet Points
+  const bx = p ? px + 48 : px + 50;
+  const by = p ? py + 490 : py + 260;
+  m.bullets.forEach((line, idx) => {
+    const bAlpha = enter * smoothstep(0.25 + idx * 0.28, 0.65 + idx * 0.28, localT);
+    const ly = by + idx * (p ? 66 : 62);
+    ctx.fillStyle = m.accent;
+    ctx.globalAlpha = bAlpha;
+    ctx.beginPath();
+    ctx.arc(bx + 10, ly + 16, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    st.drawText(line, bx + 34, ly, {
+      size: p ? 28 : 30, weight: 700, align: "left", baseline: "top",
+      family: '"Helvetica Neue", Arial, sans-serif',
+      color: "#0F172A", alpha: bAlpha, maxWidth: p ? panelW - 110 : panelW - matSize - 160, role: "spot-bullet"
+    });
+  });
+
+  ctx.restore();
+}
+
+function drawBenchmarks(ctx, safe, W, H, p, localT) {
+  const enter = Easing.easeOutCubic(clamp(localT / 0.55, 0, 1));
+  const panelW = Math.min(safe.w * 0.94, 1540);
+  const panelH = p ? 980 : 620;
+  const px = (W - panelW) * 0.5;
+  const py = p ? safe.top + 200 : safe.top + 150;
+
+  ctx.save();
+  ctx.globalAlpha = enter;
+  ctx.shadowColor = "rgba(15, 23, 42, 0.10)";
+  ctx.shadowBlur = 36;
+  ctx.fillStyle = "#FFFFFF";
+  drawRoundRect(ctx, px, py, panelW, panelH, 30);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Legend
+  const legend = [
+    { name: "Gemini 4 (Google)", color: "#2563EB" },
+    { name: "GPT-5.6 (OpenAI)",  color: "#10B981" },
+    { name: "Claude 5 (Anthropic)", color: "#F59E0B" }
+  ];
+  legend.forEach((item, i) => {
+    const lx = px + 44 + i * (p ? 280 : 340);
+    const ly = py + 32;
+    ctx.fillStyle = item.color;
+    drawRoundRect(ctx, lx, ly + 4, 20, 20, 5);
+    ctx.fill();
+    st.drawText(item.name, lx + 30, ly, {
+      size: p ? 20 : 22, weight: 800, align: "left", baseline: "top",
+      family: '"Helvetica Neue", Arial, sans-serif',
+      color: "#0F172A", alpha: enter, maxWidth: 260, role: "legend"
+    });
+  });
+
+  // 4 Benchmark Categories
+  const rowH = (panelH - 110) / BENCHMARKS.length;
+  BENCHMARKS.forEach((b, i) => {
+    const ry = py + 86 + i * rowH;
+    const grow = Easing.easeOutQuart(clamp((localT - 0.35 - i * 0.35) / 1.1, 0, 1));
+
+    st.drawText(b.label, px + 44, ry, {
+      size: p ? 25 : 26, weight: 800, align: "left", baseline: "top",
+      family: '"Helvetica Neue", Arial, sans-serif',
+      color: "#0F172A", alpha: enter, maxWidth: panelW - 280, role: "bench-title"
+    });
+
+    st.drawText("Leader: " + b.winner, px + panelW - 44, ry, {
+      size: p ? 22 : 22, weight: 800, align: "right", baseline: "top",
+      family: '"Helvetica Neue", Arial, sans-serif',
+      color: b.winner.startsWith("Gemini") ? "#2563EB" : "#475569",
+      alpha: enter * grow, maxWidth: 260, role: "bench-win"
+    });
+
+    const barMaxW = panelW - 140;
+    const bars = [
+      { val: b.gemini, col: "#2563EB" },
+      { val: b.gpt,    col: "#10B981" },
+      { val: b.claude, col: "#F59E0B" }
+    ];
+    bars.forEach((bar, bi) => {
+      const by = ry + 38 + bi * (p ? 26 : 22);
+      ctx.fillStyle = "#F1F5F9";
+      drawRoundRect(ctx, px + 44, by, barMaxW, 14, 7);
+      ctx.fill();
+      ctx.fillStyle = bar.col;
+      drawRoundRect(ctx, px + 44, by, barMaxW * bar.val * grow, 14, 7);
+      ctx.fill();
+    });
+  });
+  ctx.restore();
+}
+
+st.start((t) => {
+  const { W, H, safe, isPortrait: p, ctx } = st;
+  const { scene: sc, localT } = resolveScene(t, SCENES);
+
+  drawBackground(ctx, W, H, t);
+  drawHeader(ctx, sc, localT, W, safe, p);
+
+  if (sc.act === 0 || sc.act === 6) {
+    // 6-card Bento Grid (3x2 landscape, 2x3 portrait)
+    const cols = p ? 2 : 3;
+    const rows = p ? 3 : 2;
+    const gap = p ? 20 : 26;
+    const topY = p ? safe.top + 185 : safe.top + 145;
+    const gridH = (p ? safe.bottom - 90 : safe.bottom - 75) - topY;
+    const gridW = Math.min(safe.w * 0.96, 1680);
+    const cardW = (gridW - gap * (cols - 1)) / cols;
+    const cardH = Math.min(p ? 320 : 300, (gridH - gap * (rows - 1)) / rows);
+    const startX = (W - gridW) * 0.5;
+
+    MODELS.forEach((m, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const s = sc.act === 0 ? springStagger(localT, i, 0.14, 0.65) : 1;
+      const cx = startX + col * (cardW + gap);
+      const cy = topY + row * (cardH + gap) + (1 - s) * 24;
+      drawModelCard(ctx, m, cx, cy, cardW, cardH, s, sc.act === 6 && i < 3, t);
+    });
+  } else if (sc.act >= 1 && sc.act <= 3) {
+    drawSpotlightPanel(ctx, MODELS[sc.act - 1], safe, W, H, p, localT, t);
+  } else if (sc.act === 4) {
+    // Show 3.5 Flash-Lite + Gemini 4 Live + Decisions 2 side-by-side
+    const list = [MODELS[3], MODELS[4], MODELS[5]];
+    const gap = 24;
+    const cols = p ? 1 : 3;
+    const gridW = Math.min(safe.w * 0.96, 1680);
+    const cardW = (gridW - gap * (cols - 1)) / cols;
+    const cardH = p ? 275 : 440;
+    const startX = (W - gridW) * 0.5;
+    const topY = p ? safe.top + 200 : safe.top + 190;
+    list.forEach((m, i) => {
+      const s = springStagger(localT, i, 0.22, 0.65);
+      const cx = p ? startX : startX + i * (cardW + gap);
+      const cy = p ? topY + i * (cardH + gap) : topY + (1 - s) * 30;
+      drawModelCard(ctx, m, cx, cy, cardW, cardH, s, true, t);
+    });
+  } else if (sc.act === 5) {
+    drawBenchmarks(ctx, safe, W, H, p, localT);
+  }
+
+  // Clean bottom verdict / CTA strip
+  const footerText = sc.act === 6
+    ? "Subscribe for Weekly AI Deep Dives & Model Benchmarks!"
+    : "Google Gemini 4 Ecosystem · 1M Unified Context · 2026 Comparison";
+  st.drawText(footerText, W * 0.5, safe.bottom - 38, {
+    size: p ? 26 : 24, weight: 800, align: "center", baseline: "top",
+    family: '"Helvetica Neue", Arial, sans-serif',
+    color: sc.act === 6 ? "#2563EB" : "#475569",
+    alpha: 0.95, maxWidth: safe.w * 0.9, role: "footer"
+  });
+});
+</script>
+</body>
+</html>

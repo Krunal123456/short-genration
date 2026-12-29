@@ -1,0 +1,32 @@
+[
+  {
+    "duration": 6,
+    "background": "b1_background.png",
+    "characters": ["b1_char.png"],
+    "props": []
+  },
+  {
+    "duration": 6,
+    "background": "b1_background.png",
+    "characters": ["b1_char.png"],
+    "props": []
+  },
+  {
+    "duration": 6,
+    "background": "b1_background.png",
+    "characters": ["b1_char.png"],
+    "props": []
+  },
+  {
+    "duration": 6,
+    "background": "b1_background.png",
+    "characters": ["b1_char.png"],
+    "props": []
+  },
+  {
+    "duration": 6,
+    "background": "b1_background.png",
+    "characters": ["b1_char.png"],
+    "props": []
+  }
+]

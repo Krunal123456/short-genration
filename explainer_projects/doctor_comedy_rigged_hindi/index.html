@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>गज़ब डॉक्टर साहब 😂 · हिंदी कार्टून कॉमेडी शॉर्ट</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep, TAU } from "/core/runtime/motion.js";
+
+const DURATION = 52.92;
+const LINES = [
+  { speaker: "keshav", expression: "worried",  reaction: "बचाओ! 🤒",     start: 0.25,   end: 9.81,   speechEnd: 9.67,   subtitle: "केशव: डॉक्टर साहब! चाय पीते ही मेरी दाईं आँख में दर्द होता है!" },
+  { speaker: "doctor", expression: "serious",  reaction: "",              start: 9.81,   end: 18.28,  speechEnd: 18.14,  subtitle: "डॉक्टर: गंभीर मामला है! दर्द गरम चाय से होता है या ठंडी से?" },
+  { speaker: "keshav", expression: "confused", reaction: "",              start: 18.28,  end: 24.98,  speechEnd: 24.84,  subtitle: "केशव: ठंडी हो या गरम, कप पास लाते ही आँख में चुभने लगता है!" },
+  { speaker: "doctor", expression: "thinking", reaction: "हम्म... 🩺",    start: 24.98,  end: 29.81,  speechEnd: 29.67,  subtitle: "डॉक्टर: ज़रा आँख दिखाओ, और बताओ तुम चाय कैसे पीते हो?" },
+  { speaker: "keshav", expression: "happy",    reaction: "",              start: 29.81,  end: 35.58,  speechEnd: 35.44,  subtitle: "केशव: जैसे सब पीते हैं, कप में चम्मच डालकर पी लेता हूँ!" },
+  { speaker: "doctor", expression: "angry",    reaction: "अरे मूर्ख! 🤦", start: 35.58,  end: 44.87,  speechEnd: 44.52,  subtitle: "डॉक्टर: अरे मूर्ख! चाय से पहले कप से चम्मच निकाल लेना! 🤦😂" },
+  { speaker: "keshav", expression: "shocked",  reaction: "ओह हो! 😂",    start: 44.87,  end: 52.12,  speechEnd: 51.72,  subtitle: "केशव: वाह डॉक्टर साहब! 😂 मज़ा आया तो Subscribe करें 🔔" }
+];
+
+const st = new ExplainerStage({
+  id: "doctor-comedy-rigged-hindi",
+  title: document.title,
+  duration: DURATION,
+  fps: 30,
+  bg: "#E6F4F1",
+  chapters: LINES.map((l, i) => ({ start: l.start, end: l.end, title: `Line ${i + 1}` })),
+  events: []
+});
+st.meta.bgm = "bento_warm";
+st.minimalHud = true;
+
+function splitBalancedLines(text) {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= 5 && text.length <= 30) return [text];
+  let bestIdx = Math.ceil(words.length / 2);
+  let bestDiff = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const l1 = words.slice(0, i).join(" ");
+    const l2 = words.slice(i).join(" ");
+    const diff = Math.abs(l1.length - l2.length);
+    if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
+  }
+  return [words.slice(0, bestIdx).join(" "), words.slice(bestIdx).join(" ")];
+}
+
+function drawClinicBackground(ctx, W, H, p) {
+  // Soft mint hospital wall + wainscot
+  const wall = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+  wall.addColorStop(0, "#EBF8F5");
+  wall.addColorStop(1, "#D2EBE6");
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, 0, W, H);
+
+  // Lower wall trim
+  ctx.fillStyle = "#B8DDD5";
+  ctx.fillRect(0, H * 0.56, W, H * 0.14);
+  ctx.fillStyle = "#7BA89E";
+  ctx.fillRect(0, H * 0.56, W, 8);
+
+  // Clean tiled clinic floor
+  ctx.fillStyle = "#CBD5E1";
+  ctx.fillRect(0, H * 0.68, W, H * 0.32);
+  ctx.strokeStyle = "rgba(100, 116, 139, 0.25)";
+  ctx.lineWidth = 3;
+  for (let x = 0; x < W; x += 120) {
+    ctx.beginPath(); ctx.moveTo(x, H * 0.68); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = H * 0.68; y < H; y += 70) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Eye-Test Chart Poster on Left Wall
+  const ex = p ? W * 0.12 : W * 0.14;
+  const ey = p ? H * 0.23 : H * 0.18;
+  ctx.save();
+  ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(ex, ey, 145, 195, 10); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#0F172A";
+  ctx.textAlign = "center";
+  ctx.font = "900 40px Arial"; ctx.fillText("E", ex + 72, ey + 48);
+  ctx.font = "800 28px Arial"; ctx.fillText("F P", ex + 72, ey + 86);
+  ctx.font = "700 20px Arial"; ctx.fillText("T O Z", ex + 72, ey + 118);
+  ctx.font = "700 15px Arial"; ctx.fillText("L P E D", ex + 72, ey + 148);
+  ctx.fillStyle = "#16A34A"; ctx.fillRect(ex + 22, ey + 162, 101, 5);
+
+  // Red Medical Cross Plaque on Right Wall
+  const mx = p ? W * 0.74 : W * 0.78;
+  const my = p ? H * 0.24 : H * 0.19;
+  ctx.save();
+  ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(mx, my, 120, 120, 18); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#E11D48";
+  ctx.fillRect(mx + 46, my + 24, 28, 72);
+  ctx.fillRect(mx + 24, my + 46, 72, 28);
+}
+
+function drawClinicDesk(ctx, W, H, p) {
+  const dw = p ? W * 0.88 : W * 0.58;
+  const dx = W * 0.5 - dw * 0.5;
+  const dy = H * 0.61;
+  ctx.save();
+  ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 12;
+  ctx.fillStyle = "#F8FAFC";
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(dx, dy, dw, 36, 10); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#0F766E";
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(dx + 22, dy + 36, dw - 44, 155, 8); ctx.fill(); ctx.stroke();
+
+  // Prescription Pad on Doctor's side
+  ctx.fillStyle = "#FFFFFF";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(dx + 60, dy - 10, 96, 12, 3); ctx.fill(); ctx.stroke();
+
+  // Tea Cup WITH Spoon sticking out (the punchline prop!)
+  const cx = W * 0.5 + 30;
+  const cy = dy - 38;
+  // Spoon handle sticking out at an angle
+  ctx.strokeStyle = "#64748B";
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(cx + 12, cy + 16); ctx.lineTo(cx + 38, cy - 34); ctx.stroke();
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(cx + 12, cy + 16); ctx.lineTo(cx + 38, cy - 34); ctx.stroke();
+
+  // Cup body
+  ctx.fillStyle = "#F59E0B";
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(cx - 18, cy, 38, 38, 8); ctx.fill(); ctx.stroke();
+}
+
+// 2-Segment Articulated Cartoon Arm with Hand + Fingers
+function drawArticulatedArm(ctx, sx, sy, upperAngle, foreAngle, sleeveColor, skinColor) {
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(upperAngle);
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 5;
+  ctx.lineJoin = "round";
+
+  // Upper Arm
+  ctx.fillStyle = sleeveColor;
+  ctx.beginPath(); ctx.roundRect(-14, -8, 28, 64, 14); ctx.fill(); ctx.stroke();
+
+  // Elbow Joint -> Forearm
+  ctx.translate(0, 52);
+  ctx.rotate(foreAngle);
+  ctx.fillStyle = sleeveColor === "#FFFFFF" ? "#FFFFFF" : skinColor;
+  ctx.beginPath(); ctx.roundRect(-12, -6, 24, 58, 12); ctx.fill(); ctx.stroke();
+
+  // Hand + Thumb + Fingers
+  ctx.translate(0, 54);
+  ctx.fillStyle = skinColor;
+  ctx.beginPath(); ctx.arc(0, 8, 15, 0, TAU); ctx.fill(); ctx.stroke();
+  // Thumb
+  ctx.beginPath(); ctx.ellipse(-13, 2, 7, 11, -0.5, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+// Sculpted Layered Illustrated Character Rig (Tweencraft Proportions)
+function drawPuppetRig(ctx, { x, y, scale, facing, role, speaking, expression, t }) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale * facing, scale);
+
+  const bob = speaking ? Math.abs(Math.sin(t * 14)) * 6 : Math.sin(t * 2.4) * 2.5;
+  const headTilt = speaking ? Math.sin(t * 6.5) * 0.045 : 0;
+  ctx.translate(0, -bob);
+
+  const skin = "#F2BC94";
+  const skinShade = "#DCA076";
+  const sleeve = role === "doctor" ? "#FFFFFF" : "#FB8500";
+
+  // Back Arm
+  const backWave = speaking ? Math.sin(t * 9) * 0.22 : 0.06;
+  drawArticulatedArm(ctx, -56, 36, 0.28 + backWave, -0.45, sleeve, skin);
+
+  // Torso / Layered Outfit
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 5.5;
+  if (role === "doctor") {
+    // Teal Scrubs under White Lab Coat + Lapels + Stethoscope
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.moveTo(-66, 24);
+    ctx.quadraticCurveTo(-78, 100, -72, 185);
+    ctx.lineTo(72, 185);
+    ctx.quadraticCurveTo(78, 100, 66, 24);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Inner Teal Shirt + Tie
+    ctx.fillStyle = "#0D9488";
+    ctx.beginPath(); ctx.moveTo(-24, 24); ctx.lineTo(24, 24); ctx.lineTo(0, 108); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Coat Lapels
+    ctx.fillStyle = "#E2E8F0";
+    ctx.beginPath(); ctx.moveTo(-24, 24); ctx.lineTo(-42, 65); ctx.lineTo(-10, 98); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(24, 24); ctx.lineTo(42, 65); ctx.lineTo(10, 98); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Stethoscope Tube around neck
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 9;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, 32, 34, 0.12 * Math.PI, 0.88 * Math.PI);
+    ctx.stroke();
+    ctx.fillStyle = "#94A3B8";
+    ctx.strokeStyle = "#1E293B";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(28, 74, 11, 0, TAU); ctx.fill(); ctx.stroke();
+  } else {
+    // Keshav Bright Orange Hoodie + Dark Collar + Hood Strings
+    ctx.fillStyle = "#FB8500";
+    ctx.beginPath();
+    ctx.moveTo(-62, 26);
+    ctx.quadraticCurveTo(-74, 100, -68, 185);
+    ctx.lineTo(68, 185);
+    ctx.quadraticCurveTo(74, 100, 62, 26);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#FFB703";
+    ctx.beginPath(); ctx.ellipse(0, 30, 34, 16, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-12, 42); ctx.lineTo(-14, 82); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, 42); ctx.lineTo(14, 82); ctx.stroke();
+  }
+
+  // Front Articulated Arm
+  const frontUpper = speaking ? -0.45 + Math.sin(t * 11) * 0.28 : -0.15;
+  const frontFore = speaking ? -0.85 + Math.cos(t * 11) * 0.22 : -0.55;
+  drawArticulatedArm(ctx, 56, 36, frontUpper, frontFore, sleeve, skin);
+
+  // Neck with Chin Shadow
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 5;
+  ctx.fillStyle = skinShade;
+  ctx.beginPath(); ctx.roundRect(-20, -6, 40, 38, 10); ctx.fill(); ctx.stroke();
+
+  // Head Group
+  ctx.save();
+  ctx.translate(0, -78);
+  ctx.rotate(headTilt);
+
+  // Ears (Left & Right with inner ear curve)
+  [-72, 72].forEach((ex, ei) => {
+    ctx.fillStyle = skinShade;
+    ctx.strokeStyle = "#1E293B";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.ellipse(ex, 6, 15, 22, ei === 0 ? -0.15 : 0.15, 0, TAU); ctx.fill(); ctx.stroke();
+  });
+
+  // Sculpted Cartoon Head (wider forehead, tapered jawline)
+  const headGrad = ctx.createLinearGradient(0, -82, 0, 74);
+  headGrad.addColorStop(0, "#F9CBA7");
+  headGrad.addColorStop(1, skin);
+  ctx.fillStyle = headGrad;
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 5.5;
+  ctx.beginPath();
+  ctx.moveTo(-70, -14);
+  ctx.bezierCurveTo(-74, -84, 74, -84, 70, -14);
+  ctx.bezierCurveTo(68, 46, 34, 72, 0, 72);
+  ctx.bezierCurveTo(-34, 72, -68, 46, -70, -14);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Cheek Blush
+  ctx.fillStyle = "rgba(244, 63, 94, 0.18)";
+  ctx.beginPath(); ctx.ellipse(-42, 22, 14, 8, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(42, 22, 14, 8, 0, 0, TAU); ctx.fill();
+
+  // Styled Hair
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 5;
+  if (role === "doctor") {
+    // Neat parted salt-and-pepper hair
+    ctx.fillStyle = "#475569";
+    ctx.beginPath();
+    ctx.moveTo(-72, -18);
+    ctx.bezierCurveTo(-78, -90, 78, -90, 72, -18);
+    ctx.bezierCurveTo(50, -56, 10, -54, -20, -48);
+    ctx.bezierCurveTo(-48, -44, -64, -36, -72, -18);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Silver temple streaks
+    ctx.fillStyle = "#CBD5E1";
+    ctx.beginPath(); ctx.ellipse(-62, -22, 8, 16, 0.2, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(62, -22, 8, 16, -0.2, 0, TAU); ctx.fill();
+  } else {
+    // Keshav Spiky Trendy Hair
+    ctx.fillStyle = "#111827";
+    ctx.beginPath();
+    ctx.moveTo(-72, -16);
+    ctx.bezierCurveTo(-74, -62, -45, -86, -24, -84);
+    ctx.lineTo(-10, -104); ctx.lineTo(8, -86);
+    ctx.lineTo(32, -102); ctx.lineTo(44, -80);
+    ctx.bezierCurveTo(68, -74, 76, -42, 72, -16);
+    ctx.bezierCurveTo(44, -52, -38, -52, -72, -16);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+
+  // Expressive Almond Eyes with Eyelids & Glint
+  const blink = (t % 3.4) > 3.26 ? 0.12 : 1.0;
+  const eyeScaleY = expression === "shocked" ? 1.25 : blink;
+  [-24, 28].forEach((ex) => {
+    ctx.save();
+    ctx.translate(ex, -8);
+    ctx.scale(1, eyeScaleY);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#1E293B";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(0, 0, 17, 20, 0, 0, TAU); ctx.fill(); ctx.stroke();
+
+    // Iris + Pupil + Specular Glint
+    ctx.fillStyle = role === "doctor" ? "#334155" : "#451A03";
+    ctx.beginPath(); ctx.arc(4, 1, 9.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#0F172A";
+    ctx.beginPath(); ctx.arc(4, 1, 5.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(7, -3, 3.2, 0, TAU); ctx.fill();
+    ctx.restore();
+  });
+
+  // Doctor's Round Glasses
+  if (role === "doctor") {
+    ctx.strokeStyle = "#0F172A";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.arc(-24, -8, 23, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(28, -8, 23, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-1, -8); ctx.lineTo(5, -8); ctx.stroke();
+  }
+
+  // Curved Sculpted Eyebrows
+  ctx.strokeStyle = "#111827";
+  ctx.lineWidth = 7.5;
+  ctx.lineCap = "round";
+  if (expression === "angry") {
+    ctx.beginPath(); ctx.moveTo(-42, -40); ctx.lineTo(-10, -28); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -28); ctx.lineTo(44, -40); ctx.stroke();
+  } else if (expression === "worried" || expression === "confused") {
+    ctx.beginPath(); ctx.moveTo(-42, -30); ctx.lineTo(-10, -40); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -40); ctx.lineTo(44, -30); ctx.stroke();
+  } else if (expression === "shocked") {
+    ctx.beginPath(); ctx.moveTo(-42, -46); ctx.quadraticCurveTo(-24, -56, -8, -46); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10, -46); ctx.quadraticCurveTo(28, -56, 46, -46); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(-42, -34); ctx.quadraticCurveTo(-24, -42, -10, -35); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -35); ctx.quadraticCurveTo(28, -42, 46, -34); ctx.stroke();
+  }
+
+  // Cartoon Nose with Shadow Bridge
+  ctx.fillStyle = skinShade;
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(4, -6);
+  ctx.quadraticCurveTo(18, 12, 6, 18);
+  ctx.quadraticCurveTo(-4, 18, -2, 12);
+  ctx.fill(); ctx.stroke();
+
+  // Doctor Handlebar Mustache
+  if (role === "doctor") {
+    ctx.fillStyle = "#475569";
+    ctx.strokeStyle = "#1E293B";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(4, 24);
+    ctx.quadraticCurveTo(-18, 16, -30, 28);
+    ctx.quadraticCurveTo(-14, 34, 4, 28);
+    ctx.quadraticCurveTo(22, 34, 36, 28);
+    ctx.quadraticCurveTo(24, 16, 4, 24);
+    ctx.fill(); ctx.stroke();
+  }
+
+  // 5-Shape Viseme Lip-Sync Mouth with Teeth & Tongue
+  const my = role === "doctor" ? 42 : 38;
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 4;
+  if (speaking) {
+    const phase = Math.floor(t * 14) % 4;
+    const h = phase === 0 ? 16 : phase === 1 ? 22 : phase === 2 ? 12 : 19;
+    const w = phase === 2 ? 22 : 18;
+    ctx.fillStyle = "#7F1D1D";
+    ctx.beginPath(); ctx.ellipse(4, my, w, h, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    // Upper White Teeth
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.rect(4 - w * 0.65, my - h + 2, w * 1.3, 6); ctx.fill();
+    // Pink Tongue
+    ctx.fillStyle = "#FB7185";
+    ctx.beginPath(); ctx.ellipse(4, my + h * 0.45, w * 0.55, h * 0.35, 0, 0, TAU); ctx.fill();
+  } else if (expression === "happy") {
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(4, my - 6, 20, 0.1 * Math.PI, 0.9 * Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (expression === "shocked") {
+    ctx.fillStyle = "#7F1D1D";
+    ctx.beginPath(); ctx.ellipse(4, my, 15, 20, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  } else if (expression === "worried" || expression === "confused") {
+    ctx.beginPath(); ctx.moveTo(-12, my + 4); ctx.quadraticCurveTo(4, my - 6, 20, my + 4); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(-14, my); ctx.quadraticCurveTo(4, my + 4, 22, my); ctx.stroke();
+  }
+
+  ctx.restore();
+  ctx.restore();
+}
+
+st.start((t) => {
+  const { W, H, safe, isPortrait: p, ctx } = st;
+  const active = LINES.find((l) => t >= l.start && t < l.end) || LINES[LINES.length - 1];
+  const activeIdx = LINES.indexOf(active) + 1;
+  const isSpeaking = t >= active.start && t <= active.speechEnd;
+  const localT = Math.max(0, t - active.start);
+
+  // Full-bleed background fill
+  ctx.fillStyle = "#EBF8F5";
+  ctx.fillRect(0, 0, W, H);
+
+  // Dynamic Speaker-Focused Camera Pan & Zoom (no black edges)
+  let zoom = 1.06;
+  let panX = 0;
+  if (activeIdx === 1 || activeIdx === 3 || activeIdx === 5) {
+    zoom = 1.14; panX = -0.05; // Close-up on Keshav
+  } else if (activeIdx === 2 || activeIdx === 4 || activeIdx === 6) {
+    zoom = 1.14; panX = 0.05;  // Close-up on Dr. Sharma
+  }
+  ctx.save();
+  ctx.translate(W * (0.5 + panX), H * 0.52);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W * 0.5, -H * 0.52);
+
+  drawClinicBackground(ctx, W, H, p);
+
+  const charScale = p ? 1.25 : 1.1;
+  const docX = p ? W * 0.27 : W * 0.34;
+  const keshavX = p ? W * 0.73 : W * 0.66;
+  const charY = H * 0.54;
+
+  drawPuppetRig(ctx, {
+    x: docX, y: charY, scale: charScale, facing: 1, role: "doctor",
+    speaking: isSpeaking && active.speaker === "doctor",
+    expression: active.speaker === "doctor" ? active.expression : (activeIdx === 7 ? "happy" : "serious"),
+    t
+  });
+
+  drawPuppetRig(ctx, {
+    x: keshavX, y: charY, scale: charScale, facing: -1, role: "keshav",
+    speaking: isSpeaking && active.speaker === "keshav",
+    expression: active.speaker === "keshav" ? active.expression : (activeIdx === 6 ? "shocked" : "worried"),
+    t
+  });
+
+  drawClinicDesk(ctx, W, H, p);
+
+  // Comic Reaction Pop Badge above active speaker
+  if (active.reaction) {
+    const pop = smoothstep(0, 0.22, localT);
+    const rx = active.speaker === "doctor" ? docX + 20 : keshavX - 20;
+    const ry = charY - (p ? 245 : 220) - pop * 16;
+    const bw = 240, bh = 56;
+    ctx.save();
+    ctx.globalAlpha = pop;
+    ctx.fillStyle = "#E11D48";
+    ctx.strokeStyle = "#1E293B";
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(rx - bw / 2, ry - bh / 2, bw, bh, 18); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    st.drawText(active.reaction, rx, ry - 17, {
+      size: p ? 30 : 26, weight: 900, align: "center", baseline: "top",
+      family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+      color: "#FFFFFF", maxWidth: bw - 20, alpha: pop, role: "reaction"
+    });
+  }
+
+  ctx.restore();
+
+  // Top Hook Banner
+  const hookW = p ? 560 : 500;
+  const hookH = 74;
+  const hookX = W * 0.5 - hookW * 0.5;
+  const hookY = safe.top + 18;
+  ctx.save();
+  ctx.fillStyle = "#FCEE0A";
+  ctx.strokeStyle = "#1E293B";
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(hookX, hookY, hookW, hookH, 20); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  st.drawText("गज़ब डॉक्टर साहब 😂", W * 0.5, hookY + 14, {
+    size: p ? 42 : 36, weight: 900, align: "center", baseline: "top",
+    family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+    color: "#1E293B", maxWidth: hookW - 30, alpha: 1, role: "headline"
+  });
+
+  // Bottom Dialogue Subtitle Pill
+  const lines = splitBalancedLines(active.subtitle);
+  const pillW = Math.min(safe.w * 0.92, 960);
+  const pillH = lines.length === 1 ? 86 : 136;
+  const pillX = W * 0.5 - pillW * 0.5;
+  const pillY = safe.bottom - pillH - 16;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.strokeStyle = active.speaker === "doctor" ? "#2DD4BF" : "#FBBF24";
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 22); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  lines.forEach((ln, li) => {
+    st.drawText(ln, W * 0.5, pillY + 20 + li * 50, {
+      size: p ? 34 : 30, weight: 800, align: "center", baseline: "top",
+      family: '"Devanagari Sangam MN","Kohinoor Devanagari",Arial,sans-serif',
+      color: "#FFFFFF", maxWidth: pillW - 44, alpha: 1, role: "caption"
+    });
+  });
+});
+</script>
+</body>
+</html>

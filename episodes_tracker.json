@@ -1,0 +1,124 @@
+{
+  "content_plan_path": "/Users/krunal/Downloads/panchatantra_youtube_shorts_content_plan_episodes_5_16.md",
+  "current_episode": 12,
+  "recently_uploaded": {
+    "episode": 11,
+    "title": "विशाल हाथियों को नन्हे चूहों ने कैसे बचाया? 🐘🐭 | चूहे और हाथी #shorts",
+    "video_path": "/Users/krunal/Downloads/youtube_short_genration/output/panchatantra_chuhe_aur_hathi_cinema.mp4",
+    "thumbnail_path": "/Users/krunal/Downloads/youtube_short_genration/temp_render/ep11_thumb.jpg",
+    "youtube_id": "CPWfkI9KmfA",
+    "watch_url": "https://www.youtube.com/shorts/CPWfkI9KmfA",
+    "uploaded_at": "2026-11-29T23:36:00+05:30",
+    "status": "published"
+  },
+  "episodes": [
+    {
+      "episode": 5,
+      "title": "The Talkative Tortoise (कछुआ और हंस)",
+      "status": "published",
+      "hook": "हवा में उड़ते कछुए ने एक शब्द बोला—और सीधी जमीन पर आ गिरा!",
+      "video_path": "/Users/krunal/Downloads/youtube_short_genration/output/panchatantra_kachhua_aur_hans_60s_master.mp4",
+      "youtube_id": "2OER8osDvRQ",
+      "uploaded_at": "2026-11-25T11:45:00+05:30"
+    },
+    {
+      "episode": 6,
+      "title": "The Crow and the Snake (कौआ और काला सांप)",
+      "status": "published",
+      "hook": "सांप को मारने के लिए कौए ने रानी का नौलखा हार चुरा लिया!",
+      "video_path": "/Users/krunal/Downloads/youtube_short_genration/output/panchatantra_kaua_aur_saanp_v2_short.mp4",
+      "youtube_id": "NGdjNXwR-Lc",
+      "uploaded_at": "2026-11-25T12:02:42+05:30"
+    },
+    {
+      "episode": 7,
+      "title": "The Heron and the Crab (बगुला और केकड़ा)",
+      "status": "published",
+      "hook": "मछलियों का हमदर्द बना बगुला... पर केकड़े ने एक सेकंड में सच पकड़ लिया!",
+      "video_path": "/Users/krunal/Downloads/youtube_short_genration/output/panchatantra_bagula_aur_kekda_cinematic.mp4",
+      "youtube_id": "mhiEYxorzoQ",
+      "uploaded_at": "2026-11-25T12:13:19+05:30"
+    },
+    {
+      "episode": 8,
+      "title": "The Two Fish and the Frog (दो मछलियां और मेंढक)",
+      "status": "published",
+      "hook": "सौ तरकीबें जानने वाली मछलियां धरी रह गईं, और एक छलांग में मेंढक बच गया!",
+      "video_path": "/Users/krunal/Downloads/youtube_short_genration/output/panchatantra_do_machhli_mendhak_cinema.mp4",
+      "youtube_id": "5N7-_0Mx_L0",
+      "uploaded_at": "2026-11-26T04:30:00+05:30"
+    },
+    {
+      "episode": 9,
+      "title": "Unity of Pigeons & Net (कबूतर और जाल)",
+      "status": "published",
+      "hook": "शिकारी के जाल में फंसे सौ कबूतर—और पूरा जाल ही उड़ा ले गए!",
+      "video_path": "/Users/krunal/Downloads/youtube_short_genration/output/panchatantra_kabutar_aur_jaal_cinema.mp4",
+      "youtube_id": "knE62b1zflU",
+      "uploaded_at": "2026-11-26T05:15:40+05:30"
+    },
+    {
+      "episode": 10,
+      "title": "The Brahmani and the Mongoose (नेवला और ब्राह्मणी)",
+      "status": "published",
+      "hook": "जिस नेवले ने बच्चे की जान बचाई, गुस्से में मां ने उसी को मार डाला!",
+      "video_path": "/Users/krunal/Downloads/youtube_short_genration/output/panchatantra_newla_aur_brahmani_cinema.mp4",
+      "youtube_id": "f7-_92xKVVk",
+      "uploaded_at": "2026-11-29T23:01:20+05:30"
+    },
+    {
+      "episode": 11,
+      "title": "The Mice and the Elephants (चूहे और हाथी)",
+      "status": "published",
+      "hook": "नन्हे चूहों ने विशाल हाथियों को शिकारी के फंदे से कैसे बचाया?",
+      "video_path": "/Users/krunal/Downloads/youtube_short_genration/output/panchatantra_chuhe_aur_hathi_cinema.mp4",
+      "youtube_id": "CPWfkI9KmfA",
+      "uploaded_at": "2026-11-29T23:36:00+05:30"
+    },
+    {
+      "episode": 12,
+      "title": "The Sparrow's Revenge (चिड़िया और हाथी)",
+      "status": "pending",
+      "hook": "एक छोटी चिड़िया ने जंगल के सबसे घमंडी हाथी को सबक सिखा दिया!",
+      "video_path": null,
+      "youtube_id": null,
+      "uploaded_at": null
+    },
+    {
+      "episode": 13,
+      "title": "The Donkey in Tiger's Skin (बाघ की खाल में गधा)",
+      "status": "pending",
+      "hook": "बाघ की खाल पहनकर खेत चरने गया गधा... पर एक ढेंचूं-ढेंचूं ने पोल खोल दी!",
+      "video_path": null,
+      "youtube_id": null,
+      "uploaded_at": null
+    },
+    {
+      "episode": 14,
+      "title": "The Lion and the Clever Bull (शेर और बुद्धिमान बैल)",
+      "status": "pending",
+      "hook": "शेर सामने खड़ा था, और बैल ने ऐसा झूठ बोला कि शेर ही भाग खड़ा हुआ!",
+      "video_path": null,
+      "youtube_id": null,
+      "uploaded_at": null
+    },
+    {
+      "episode": 15,
+      "title": "The Four Friends (चार मित्र)",
+      "status": "pending",
+      "hook": "चार अलग जानवरों की सच्ची दोस्ती ने शिकारी के हर जाल को मात दे दी!",
+      "video_path": null,
+      "youtube_id": null,
+      "uploaded_at": null
+    },
+    {
+      "episode": 16,
+      "title": "The Thief and the Golden Bell (चोर और घंटे की भूत कथा)",
+      "status": "pending",
+      "hook": "रात को जंगल से आती थी भूतिया घंटी की आवाज... पर सच कुछ और ही निकला!",
+      "video_path": null,
+      "youtube_id": null,
+      "uploaded_at": null
+    }
+  ]
+}
